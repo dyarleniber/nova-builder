@@ -1,0 +1,41 @@
+{
+    "name": "nova-builder",
+    "private": true,
+    "packageManager": "pnpm@11.1.1+sha512.d1fdf5f73c617b64fa1a56a81c3c8dfe0e966e33a6010aa256b517ae77be21d93e05affc0de1a83b0e4f29d569f68b446ae8f068cd7247c0bb3df0fb4d7bdf9a",
+    "engines": {
+        "node": ">=24.0.0",
+        "pnpm": ">=11"
+    },
+    "scripts": {
+        "build": "nx run-many -t build",
+        "dev": "nx run-many -t dev",
+        "lint": "nx run-many -t lint",
+        "typecheck": "nx run-many -t typecheck",
+        "test": "nx run-many -t test",
+        "affected": "nx affected",
+        "graph": "nx graph",
+        "format": "prettier --write .",
+        "prepare": "husky"
+    },
+    "devDependencies": {
+        "@nova-builder/eslint-config": "workspace:*",
+        "@nova-builder/tsconfig": "workspace:*",
+        "@nova-builder/types": "workspace:*",
+        "@nova-builder/validators": "workspace:*",
+        "eslint": "^10.4.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.0.5",
+        "nx": "22.7.2",
+        "prettier": "^3.8.3",
+        "typescript": "^6.0.3"
+    },
+    "lint-staged": {
+        "*.{ts,tsx,js,jsx}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{json,md,yml,yaml}": [
+            "prettier --write"
+        ]
+    }
+}

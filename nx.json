@@ -1,0 +1,37 @@
+{
+    "$schema": "./node_modules/nx/schemas/nx-schema.json",
+    "defaultBase": "main",
+    "namedInputs": {
+        "default": ["{projectRoot}/**/*", "sharedGlobals"],
+        "production": [
+            "default",
+            "!{projectRoot}/**/*.spec.ts",
+            "!{projectRoot}/**/*.test.ts",
+            "!{projectRoot}/**/__snapshots__/**",
+            "!{projectRoot}/**/eslint.config.{js,cjs,mjs}",
+            "!{projectRoot}/.eslintrc.*"
+        ],
+        "sharedGlobals": ["{workspaceRoot}/tsconfig.json", "{workspaceRoot}/.nvmrc", "{workspaceRoot}/pnpm-lock.yaml"]
+    },
+    "targetDefaults": {
+        "build": {
+            "dependsOn": ["^build"],
+            "cache": true,
+            "inputs": ["production", "^production"],
+            "outputs": ["{projectRoot}/dist", "{projectRoot}/.next", "!{projectRoot}/.next/cache"]
+        },
+        "dev": {},
+        "lint": {
+            "cache": true,
+            "inputs": ["default", "{workspaceRoot}/packages/eslint-config/**/*"]
+        },
+        "typecheck": {
+            "cache": true,
+            "inputs": ["default", "^production", "{workspaceRoot}/packages/tsconfig/**/*"]
+        },
+        "test": {
+            "cache": true,
+            "inputs": ["default", "^production"]
+        }
+    }
+}

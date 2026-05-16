@@ -1,0 +1,15 @@
+packages:
+    - 'apps/*'
+    - 'packages/*'
+
+allowBuilds:
+    nx: true
+    '@nx/nx-darwin-arm64': true
+    '@nx/nx-darwin-x64': true
+    '@nx/nx-linux-x64-gnu': true
+    '@nx/nx-linux-arm64-gnu': true
+    esbuild: true
+
+peerDependencyRules:
+    allowedVersions:
+        eslint-plugin-react>eslint: '>=10.0.0'
