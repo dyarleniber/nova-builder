@@ -22,6 +22,8 @@ This is a REST API service built with TypeScript and Express, persisted in Mongo
 - TypeScript with strict mode
 - MongoDB as the primary document database (MongoDB Atlas in production) - Native MongoDB driver
 - Redis (via BullMQ producer) for enqueuing background jobs — consumers live in `apps/worker`
+- Authentication: Better Auth hosted in-process — see "Authentication" below for the rules
+- Object storage, email, AI text + image generation: each integration lives behind an adapter in `infrastructure/` — see "External Integrations" below
 - Jest for unit and integration tests
 - supertest for testing route handlers
 - `mongodb-memory-server` for testing database operations against an in-memory MongoDB
@@ -274,6 +276,44 @@ describe('ComponentName', () => {
 
 - Import shared types from `@nova-builder/types`.
 - Import Zod schemas from `@nova-builder/validators` for request validation. Do not define request schemas locally — they must be shared with the frontend.
+
+## Authentication
+
+Better Auth runs **in-process** in this service and owns the entire auth surface at `/api/auth/*`. Durable rules:
+
+- Do not hand-roll sign-in, sign-out, sign-up, password-reset, magic-link, or token endpoints. Better Auth mounts them. If you need a new auth behavior, configure it in `src/auth.ts` (plugins, hooks, additional fields) — don't add a parallel `routes/auth*.ts`.
+- Protected business routes mount the shared `requireAuth` middleware, which verifies a Bearer JWT against the local JWKS endpoint Better Auth exposes. Routes never re-verify or re-decode the JWT themselves; they read `req.userId` and move on.
+- Workspace resolution is a separate middleware (`requireWorkspace`) that runs after `requireAuth` on routes scoped to a workspace.
+- User-lifecycle side effects (default workspace, onboarding-state, welcome email) live in **idempotent** lib functions invoked from Better Auth's `databaseHooks.user.create.after`. Idempotent so the same function can also be called as a safety net from `/me`.
+- No password storage, no social-provider OAuth, no external auth webhooks. `emailAndPassword: { enabled: false }`.
+
+## External Integrations
+
+Every external system (object storage, email, AI text generation, AI image generation, future things like analytics or payments) follows the same pattern:
+
+- The SDK is wrapped in a single adapter under `infrastructure/<system>/` exposing a small, provider-neutral interface.
+- `lib/`, `routes/`, and workers may **only** import the interface — never the underlying SDK. This is what keeps us able to swap providers later.
+- Tests mock the interface, not the SDK.
+- Provider-specific quirks (auth flavors, safety settings, retry semantics) live entirely inside the adapter.
+
+Adapters currently in use:
+
+- Object storage — exposes a provider-neutral interface and uses pre-signed URLs for uploads/downloads.
+- Email — a single `Emailer` interface; all transactional email (including magic links) goes through it.
+- AI text + image — `TextGenerator` and `ImageGenerator` interfaces, with the concrete provider selected by factory.
+
+Two rules that apply across all integrations:
+
+1. **Never proxy heavy payloads through the API** when a pre-signed URL works (uploads especially).
+2. **The frontend never sees provider names.** No "powered by X" strings; no provider-specific request shapes crossing the API boundary.
+
+## Configuration and Credentials
+
+Every piece of configuration comes from environment variables loaded in `src/config.ts`:
+
+- `config.ts` reads `process.env`, validates with Zod, and exposes a frozen `Config`. Missing or invalid values fail startup loudly — no silent defaults for secrets.
+- The complete, canonical list of required variables lives in `apps/api/.env.example` (and only there). When you add an integration, add its variables there, validate them in `config.ts`, and reference them through the `Config` object — never read `process.env` directly outside `config.ts`.
+- The actual `.env` file is gitignored. Never commit secrets.
 
 ## Background Jobs (Producer Side)
 

@@ -30,6 +30,7 @@ The tokens in `DESIGN.md` are the source of truth. They are encoded in `tailwind
 - Tailwind CSS for styling
 - shadcn/ui for component primitives (when needed)
 - Server Components by default; Client Components only when interactivity is required
+- Better Auth client (`better-auth/react`) for authentication — see "Authentication" below for the rules
 - Vitest + React Testing Library for unit and component tests
 - Playwright for end-to-end tests (only critical user flows)
 
@@ -68,6 +69,18 @@ Shared types and validators come from workspace packages — do NOT redefine the
 
 - Types → `@nova-builder/types`
 - Zod schemas → `@nova-builder/validators`
+
+## Authentication
+
+The app is **passwordless** — users sign in with a magic link. Authentication is provided by **Better Auth** running inside `apps/api`; the web app only consumes it through the typed client SDK.
+
+Durable rules:
+
+- Only import from `better-auth/react` and `better-auth/client/plugins`. The server entry (`better-auth`) is forbidden in this app.
+- The auth client lives in `src/lib/auth/client.ts`. Use it for sign-in, sign-out, session reads, and obtaining the JWT.
+- Authenticated calls to the API go through `src/lib/api/apiFetch.ts`, which attaches a short-lived JWT as a Bearer token. Never put the JWT in `localStorage`. Server Components / Server Actions are the preferred caller; client-side callers go through a Server Action or Route Handler.
+- This app holds **no auth secret** and **no backend credentials**. The only thing it needs to know is the API base URL.
+- Never add a `/sign-up`, `/forgot-password`, or `/reset-password` route, and never render a password or social-provider button — none of those exist in this product.
 
 ## File and Folder Naming Conventions
 
