@@ -33,3 +33,6 @@ Thumbs.db
 
 # Test coverage
 coverage
+
+# Dev mock uploads (created by USE_MOCK_INTEGRATIONS=true mode)
+apps/api/.mock-uploads/

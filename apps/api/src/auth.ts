@@ -16,7 +16,18 @@ export const initAuth = ({ bootstrapWorkspaceForUser }: InitAuthDeps): ReturnTyp
     _auth = betterAuth({
         secret: config.auth.secret,
         baseURL: config.api.baseUrl,
-        trustedOrigins: config.web.trustedOrigins,
+        trustedOrigins: config.devMocks
+            ? (request?: Request) => {
+                  // Baseline: the explicitly configured origins (covers magic-link redirects,
+                  // which are top-level navigations with no Origin header).
+                  const base = [...config.web.trustedOrigins];
+                  const origin = request?.headers.get('origin') ?? '';
+                  if (/^https?:\/\/localhost(:\d+)?$/.test(origin) && !base.includes(origin)) {
+                      base.push(origin);
+                  }
+                  return base;
+              }
+            : config.web.trustedOrigins,
         database: mongodbAdapter(mongoClient().db(), { client: mongoClient() }),
         emailAndPassword: { enabled: false },
         user: {

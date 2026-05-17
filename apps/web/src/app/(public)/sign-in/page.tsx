@@ -20,7 +20,7 @@ export default function SignInPage() {
         try {
             await authClient.signIn.magicLink({
                 email,
-                callbackURL: '/'
+                callbackURL: `${window.location.origin}/`
             });
             setSent(true);
         } catch {

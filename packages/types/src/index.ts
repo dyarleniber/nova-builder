@@ -42,3 +42,94 @@ export interface MeResponse {
     workspace: Workspace;
     onboarding: OnboardingState;
 }
+
+export type AssetCategory = 'logo' | 'product' | 'team' | 'lifestyle' | 'background' | 'other';
+export type AssetStatus = 'pending' | 'ready' | 'deleted';
+export type ContentPlatform = 'instagram' | 'facebook' | 'linkedin' | 'twitter' | 'tiktok';
+export type ContentGoal = 'awareness' | 'engagement' | 'leads' | 'sales' | 'retention';
+export type PostingCadence = 'daily' | '3x_week' | '2x_week' | 'weekly';
+
+export interface BrandKitGuidelines {
+    alwaysUse: string[];
+    avoid: string[];
+    extraInstructions: string;
+}
+
+export interface BrandKit {
+    id: string;
+    workspaceId: string;
+    businessName: string | null;
+    industry: string | null;
+    description: string | null;
+    primaryColor: string | null;
+    secondaryColor: string | null;
+    accentColor: string | null;
+    logoUrl: string | null;
+    fontFamily: string | null;
+    visualStyle: string | null;
+    tone: string[];
+    writingStyle: string | null;
+    targetAudience: string | null;
+    audienceAge: string | null;
+    audienceLocation: string | null;
+    competitors: string[];
+    guidelines: BrandKitGuidelines | null;
+    confidence: Record<string, number> | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface Product {
+    id: string;
+    workspaceId: string;
+    name: string;
+    description: string | null;
+    price: string | null;
+    url: string | null;
+    promoteInNextCampaign: boolean;
+    sortOrder: number;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface Asset {
+    id: string;
+    workspaceId: string;
+    filename: string;
+    mimeType: string;
+    sizeBytes: number;
+    r2Key: string;
+    publicUrl: string | null;
+    category: AssetCategory;
+    tags: string[];
+    status: AssetStatus;
+    classifiedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface ContentPillar {
+    name: string;
+    description: string;
+    percentage: number;
+}
+
+export interface ImportantDate {
+    id: string;
+    label: string;
+    date: string;
+    type: 'promote' | 'celebrate' | 'remind';
+}
+
+export interface Strategy {
+    id: string;
+    workspaceId: string;
+    goals: ContentGoal[];
+    cadence: PostingCadence | null;
+    platforms: ContentPlatform[];
+    pillars: ContentPillar[];
+    importantDates: ImportantDate[];
+    targetAudience: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+}

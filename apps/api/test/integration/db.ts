@@ -15,7 +15,11 @@ export const config: Config = {
         collections: {
             workspaces: 'workspaces',
             workspaceMembers: 'workspace_members',
-            onboardingStates: 'onboarding_states'
+            onboardingStates: 'onboarding_states',
+            brandKits: 'brand_kits',
+            products: 'products',
+            assets: 'assets',
+            strategies: 'strategies'
         }
     },
     redis: { url: 'redis://localhost:6379' },
@@ -27,7 +31,11 @@ export const config: Config = {
         r2AccessKeyId: '',
         r2SecretAccessKey: '',
         r2BucketName: '',
-        r2PublicUrl: ''
+        r2PublicUrl: 'https://pub.example.com'
+    },
+    ai: {
+        vertexProjectId: '',
+        vertexLocation: 'us-central1'
     }
 };
 

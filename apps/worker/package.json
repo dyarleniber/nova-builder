@@ -1,0 +1,32 @@
+{
+    "name": "@nova-builder/worker",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch src/entryPoint.ts",
+        "build": "tsc",
+        "start": "node dist/entryPoint.js",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint ."
+    },
+    "dependencies": {
+        "@aws-sdk/client-s3": "^3.717.0",
+        "@aws-sdk/s3-request-presigner": "^3.717.0",
+        "@google-cloud/vertexai": "^1.9.3",
+        "@nova-builder/types": "workspace:*",
+        "@nova-builder/validators": "workspace:*",
+        "bullmq": "^5.28.0",
+        "dotenv": "^16.5.0",
+        "ioredis": "^5.6.1",
+        "mongodb": "^6.12.0",
+        "winston": "^3.17.0",
+        "zod": "^4.4.3"
+    },
+    "devDependencies": {
+        "@nova-builder/eslint-config": "workspace:*",
+        "@nova-builder/tsconfig": "workspace:*",
+        "@types/node": "^22.10.7",
+        "tsx": "^4.19.2"
+    }
+}

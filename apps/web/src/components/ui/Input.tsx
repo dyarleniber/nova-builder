@@ -5,12 +5,7 @@ import { cn } from '@/lib/utils';
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
-export const Input = ({
-    ref,
-    className,
-    type,
-    ...props
-}: InputProps & { ref?: React.RefObject<HTMLInputElement | null> }) => {
+export const Input = ({ ref, className, type, ...props }: InputProps & { ref?: React.Ref<HTMLInputElement> }) => {
     return (
         <input
             type={type}

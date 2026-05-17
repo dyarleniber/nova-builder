@@ -1,8 +1,8 @@
-export default function OnboardingPage() {
-    return (
-        <div className="py-12 text-center">
-            <h1 className="text-2xl font-semibold">Let's set up your brand</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Onboarding coming in Phase 2</p>
-        </div>
-    );
+import { redirect } from 'next/navigation';
+import { getMe } from '@/lib/api/me';
+
+export default async function OnboardingIndexPage() {
+    const me = await getMe().catch(() => redirect('/sign-in'));
+    const step = me.onboarding.currentStep ?? 1;
+    redirect(`/onboarding/step-${step}`);
 }

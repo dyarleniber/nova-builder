@@ -36,6 +36,32 @@ nova-builder/
 
 All internal packages are scoped `@nova-builder/*` and referenced via `"workspace:*"`. Do not bump them to fixed versions.
 
+## Run in Dev Mode (no external services)
+
+All three apps work with zero external services using the `USE_MOCK_INTEGRATIONS=true` flag. In this mode the API process hosts in-memory MongoDB, in-memory queues with inline processors, console magic links, and a local file upload endpoint. The worker idles.
+
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+cp apps/worker/.env.example apps/worker/.env
+pnpm install
+pnpm dev
+```
+
+Then open `http://localhost:3000/sign-in`, enter any email, and watch the API terminal for a `info`-level log like:
+
+```
+{
+  to: 'you@example.com',
+  url: 'http://localhost:3001/api/auth/...',
+  level: 'info',
+  message: 'DEV magic link — paste this URL into your browser to sign in',
+  timestamp: '2026-05-17T19:20:00.000Z'
+}
+```
+
+Copy the `url` value into your browser to complete sign-in. Data resets on API restart.
+
 ## General Principles
 
 - Prefer simple, readable code over clever code.

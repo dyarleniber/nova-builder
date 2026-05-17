@@ -9,6 +9,7 @@ export interface Database {
 export type { User, Workspace, OnboardingState, MeResponse } from '@nova-builder/types';
 
 export interface Config {
+    devMocks: boolean;
     server: {
         port: number;
         nodeEnv: string;
@@ -22,6 +23,10 @@ export interface Config {
             workspaces: string;
             workspaceMembers: string;
             onboardingStates: string;
+            brandKits: string;
+            products: string;
+            assets: string;
+            strategies: string;
         };
     };
     redis: {
@@ -43,6 +48,10 @@ export interface Config {
         r2SecretAccessKey: string;
         r2BucketName: string;
         r2PublicUrl: string;
+    };
+    ai: {
+        vertexProjectId: string;
+        vertexLocation: string;
     };
 }
 
@@ -68,6 +77,76 @@ export interface OnboardingStateDocument {
     completedSteps: number[];
     partialAnswers: Record<string, unknown>;
     completedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface BrandKitDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    businessName: string | null;
+    industry: string | null;
+    description: string | null;
+    primaryColor: string | null;
+    secondaryColor: string | null;
+    accentColor: string | null;
+    logoUrl: string | null;
+    fontFamily: string | null;
+    visualStyle: string | null;
+    tone: string[];
+    writingStyle: string | null;
+    targetAudience: string | null;
+    audienceAge: string | null;
+    audienceLocation: string | null;
+    competitors: string[];
+    guidelines: { alwaysUse: string[]; avoid: string[]; extraInstructions: string } | null;
+    confidence: Record<string, number> | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface ProductDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    name: string;
+    description: string | null;
+    price: string | null;
+    url: string | null;
+    promoteInNextCampaign: boolean;
+    sortOrder: number;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface AssetDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    filename: string;
+    mimeType: string;
+    sizeBytes: number;
+    r2Key: string;
+    publicUrl: string | null;
+    category: string;
+    tags: string[];
+    status: 'pending' | 'ready' | 'deleted';
+    classifiedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface StrategyDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    goals: string[];
+    cadence: string | null;
+    platforms: string[];
+    pillars: Array<{ name: string; description: string; percentage: number }>;
+    importantDates: Array<{ id: string; label: string; date: string; type: string }>;
+    targetAudience: string | null;
     createdAt: Date;
     updatedAt: Date;
 }
