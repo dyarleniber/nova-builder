@@ -13,6 +13,10 @@ import { findWorkspaceByOwnerIdFactory } from './collections/findWorkspaceByOwne
 import { findOnboardingStateFactory } from './collections/findOnboardingState.js';
 import { findBrandKitFactory } from './collections/findBrandKit.js';
 import { findProductsFactory } from './collections/findProducts.js';
+import { findAssetsFactory } from './collections/findAssets.js';
+import { findAssetFactory } from './collections/findAsset.js';
+import { updateAssetFactory } from './collections/updateAsset.js';
+import { removeAssetFactory } from './collections/removeAsset.js';
 import { sendWelcomeEmail } from './infrastructure/email/resendClient.js';
 import { createR2Storage } from './infrastructure/storage/r2Storage.js';
 import { createIngestionQueue, type IngestionQueue } from './infrastructure/queues/ingestionQueue.js';
@@ -39,6 +43,10 @@ import { patchBrandKitProductFactory } from './routes/patchBrandKitProduct.js';
 import { deleteBrandKitProductFactory } from './routes/deleteBrandKitProduct.js';
 import { postAssetUploadUrlFactory } from './routes/postAssetUploadUrl.js';
 import { postAssetConfirmFactory } from './routes/postAssetConfirm.js';
+import { getAssetsFactory } from './routes/getAssets.js';
+import { getAssetFactory } from './routes/getAsset.js';
+import { patchAssetFactory } from './routes/patchAsset.js';
+import { deleteAssetFactory } from './routes/deleteAsset.js';
 import { postStrategyFromQuestionnaireFactory } from './routes/postStrategyFromQuestionnaire.js';
 
 const start = async () => {
@@ -79,6 +87,10 @@ const start = async () => {
     const findOnboardingState = findOnboardingStateFactory({ mongoClient, config });
     const findBrandKit = findBrandKitFactory({ mongoClient, config });
     const findProducts = findProductsFactory({ mongoClient, config });
+    const findAssets = findAssetsFactory({ mongoClient, config });
+    const findAsset = findAssetFactory({ mongoClient, config });
+    const updateAsset = updateAssetFactory({ mongoClient, config, getCurrentDate });
+    const removeAsset = removeAssetFactory({ mongoClient, config, getCurrentDate });
 
     const bootstrapWorkspaceForUser = bootstrapWorkspaceForUserFactory({
         mongoClient,
@@ -127,6 +139,10 @@ const start = async () => {
         r2Storage,
         classificationQueue
     });
+    const getAssets = getAssetsFactory({ findAssets });
+    const getAsset = getAssetFactory({ findAsset });
+    const patchAsset = patchAssetFactory({ updateAsset });
+    const deleteAsset = deleteAssetFactory({ removeAsset });
 
     const postStrategyFromQuestionnaire = postStrategyFromQuestionnaireFactory({ mongoClient, config, getCurrentDate });
 
@@ -152,6 +168,10 @@ const start = async () => {
         deleteBrandKitProduct,
         postAssetUploadUrl,
         postAssetConfirm,
+        getAssets,
+        getAsset,
+        patchAsset,
+        deleteAsset,
         postStrategyFromQuestionnaire,
         devUploadsRouter
     });

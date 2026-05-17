@@ -93,6 +93,98 @@ describe('findAssets', () => {
         expect(result.map((a) => a.id)).not.toContain('asset-deleted');
     });
 
+    it('filters assets by category', async () => {
+        const { mongoClient } = database;
+        const now = new Date('2024-01-01T00:00:00.000Z');
+        await mongoClient()
+            .db()
+            .collection<AssetDocument>(config.db.collections.assets)
+            .insertMany([
+                {
+                    id: 'asset-logo',
+                    workspaceId: 'ws-1',
+                    filename: 'logo.png',
+                    mimeType: 'image/png',
+                    sizeBytes: 1024,
+                    r2Key: 'ws-1/logo.png',
+                    publicUrl: null,
+                    category: 'logo',
+                    tags: [],
+                    status: 'ready',
+                    classifiedAt: null,
+                    createdAt: now,
+                    updatedAt: now
+                },
+                {
+                    id: 'asset-product',
+                    workspaceId: 'ws-1',
+                    filename: 'product.png',
+                    mimeType: 'image/png',
+                    sizeBytes: 1024,
+                    r2Key: 'ws-1/product.png',
+                    publicUrl: null,
+                    category: 'product',
+                    tags: [],
+                    status: 'ready',
+                    classifiedAt: null,
+                    createdAt: now,
+                    updatedAt: now
+                }
+            ]);
+
+        const findAssets = findAssetsFactory(createDependencies());
+        const result = await findAssets('ws-1', { filter: { category: 'product' } });
+
+        expect(result).toHaveLength(1);
+        expect(result[0].id).toBe('asset-product');
+    });
+
+    it('filters assets by tag', async () => {
+        const { mongoClient } = database;
+        const now = new Date('2024-01-01T00:00:00.000Z');
+        await mongoClient()
+            .db()
+            .collection<AssetDocument>(config.db.collections.assets)
+            .insertMany([
+                {
+                    id: 'asset-branded',
+                    workspaceId: 'ws-1',
+                    filename: 'branded.png',
+                    mimeType: 'image/png',
+                    sizeBytes: 1024,
+                    r2Key: 'ws-1/branded.png',
+                    publicUrl: null,
+                    category: 'logo',
+                    tags: ['brand'],
+                    status: 'ready',
+                    classifiedAt: null,
+                    createdAt: now,
+                    updatedAt: now
+                },
+                {
+                    id: 'asset-untagged',
+                    workspaceId: 'ws-1',
+                    filename: 'plain.png',
+                    mimeType: 'image/png',
+                    sizeBytes: 1024,
+                    r2Key: 'ws-1/plain.png',
+                    publicUrl: null,
+                    category: 'logo',
+                    tags: [],
+                    status: 'ready',
+                    classifiedAt: null,
+                    createdAt: now,
+                    updatedAt: now
+                }
+            ]);
+
+        const findAssets = findAssetsFactory(createDependencies());
+        const result = await findAssets('ws-1', { filter: { tag: 'brand' } });
+
+        expect(result).toHaveLength(1);
+        expect(result[0].id).toBe('asset-branded');
+    });
+
     it('returns assets sorted by createdAt descending (newest first)', async () => {
         const { mongoClient } = database;
         const older = new Date('2024-01-01T00:00:00.000Z');

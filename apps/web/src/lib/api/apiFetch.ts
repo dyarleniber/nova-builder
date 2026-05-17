@@ -18,5 +18,8 @@ export const apiFetch = async <T>(path: string, init: RequestInit = {}): Promise
     });
 
     if (!response.ok) throw new Error(`API ${response.status}: ${path}`);
+    if (response.status === 204 || response.headers.get('content-length') === '0') {
+        return undefined as T;
+    }
     return response.json() as Promise<T>;
 };

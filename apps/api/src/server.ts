@@ -49,6 +49,10 @@ export interface ServerDeps {
     deleteBrandKitProduct: RequestHandler;
     postAssetUploadUrl: RequestHandler;
     postAssetConfirm: RequestHandler;
+    getAssets: RequestHandler;
+    getAsset: RequestHandler;
+    patchAsset: RequestHandler;
+    deleteAsset: RequestHandler;
     postStrategyFromQuestionnaire: RequestHandler;
     devUploadsRouter?: Router;
 }
@@ -96,6 +100,10 @@ export const createServer = (deps: ServerDeps): Express => {
 
     app.post('/assets/upload-url', deps.requireAuth, deps.requireWorkspace, deps.postAssetUploadUrl);
     app.post('/assets/:assetId/confirm', deps.requireAuth, deps.requireWorkspace, deps.postAssetConfirm);
+    app.get('/assets', deps.requireAuth, deps.requireWorkspace, deps.getAssets);
+    app.get('/assets/:assetId', deps.requireAuth, deps.requireWorkspace, deps.getAsset);
+    app.patch('/assets/:assetId', deps.requireAuth, deps.requireWorkspace, deps.patchAsset);
+    app.delete('/assets/:assetId', deps.requireAuth, deps.requireWorkspace, deps.deleteAsset);
 
     app.post(
         '/strategy/from-questionnaire',

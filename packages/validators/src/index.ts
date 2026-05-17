@@ -103,6 +103,12 @@ export const AssetConfirmSchema = z.object({
 });
 export type AssetConfirmInput = z.infer<typeof AssetConfirmSchema>;
 
+export const PatchAssetSchema = z.object({
+    category: z.enum(['logo', 'product', 'team', 'lifestyle', 'background', 'other']).optional(),
+    tags: z.array(z.string()).optional()
+});
+export type PatchAssetInput = z.infer<typeof PatchAssetSchema>;
+
 export const StrategyFromQuestionnaireSchema = z.object({
     goals: z.array(z.enum(['awareness', 'engagement', 'leads', 'sales', 'retention'])).min(1),
     cadence: z.enum(['daily', '3x_week', '2x_week', 'weekly']).nullish(),
