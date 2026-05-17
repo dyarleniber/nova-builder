@@ -1,14 +1,30 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
-import reactPlugin from 'eslint-plugin-react';
-import reactHooks from 'eslint-plugin-react-hooks';
+import eslintReact from '@eslint-react/eslint-plugin';
 
 /**
  * Base ESLint config for Node.js / server-side TypeScript packages.
  * @type {import('typescript-eslint').ConfigArray}
  */
-export const node = tseslint.config(js.configs.recommended, ...tseslint.configs.recommended, prettier);
+export const node = tseslint.config(
+    js.configs.recommended,
+    ...tseslint.configs.recommended,
+    {
+        rules: {
+            '@typescript-eslint/no-unused-vars': [
+                'error',
+                {
+                    args: 'all',
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                    caughtErrorsIgnorePattern: '^_'
+                }
+            ]
+        }
+    },
+    prettier
+);
 
 /**
  * ESLint config for React / Next.js packages.
@@ -17,18 +33,18 @@ export const node = tseslint.config(js.configs.recommended, ...tseslint.configs.
 export const react = tseslint.config(
     js.configs.recommended,
     ...tseslint.configs.recommended,
+    eslintReact.configs['recommended-typescript'],
     {
-        plugins: {
-            react: reactPlugin,
-            'react-hooks': reactHooks
-        },
         rules: {
-            ...reactPlugin.configs.recommended.rules,
-            ...reactHooks.configs.recommended.rules,
-            'react/react-in-jsx-scope': 'off'
-        },
-        settings: {
-            react: { version: 'detect' }
+            '@typescript-eslint/no-unused-vars': [
+                'error',
+                {
+                    args: 'all',
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                    caughtErrorsIgnorePattern: '^_'
+                }
+            ]
         }
     },
     prettier

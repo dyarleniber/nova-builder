@@ -1,0 +1,44 @@
+{
+    "name": "@nova-builder/api",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch src/entryPoint.ts",
+        "build": "tsc",
+        "start": "node dist/entryPoint.js",
+        "typecheck": "tsc --noEmit",
+        "lint": "eslint .",
+        "test": "NODE_OPTIONS='--experimental-vm-modules' jest --passWithNoTests"
+    },
+    "dependencies": {
+        "@aws-sdk/client-s3": "^3.717.0",
+        "@aws-sdk/s3-request-presigner": "^3.717.0",
+        "@nova-builder/types": "workspace:*",
+        "@nova-builder/validators": "workspace:*",
+        "better-auth": "^1.2.7",
+        "bullmq": "^5.28.0",
+        "dotenv": "^16.5.0",
+        "express": "^5.0.1",
+        "express-rate-limit": "^7.5.0",
+        "ioredis": "^5.6.1",
+        "jose": "^5.10.0",
+        "mongodb": "^6.12.0",
+        "resend": "^4.1.0",
+        "winston": "^3.17.0",
+        "zod": "^4.4.3"
+    },
+    "devDependencies": {
+        "@nova-builder/eslint-config": "workspace:*",
+        "@nova-builder/tsconfig": "workspace:*",
+        "@types/express": "^5.0.0",
+        "@types/jest": "^29.5.14",
+        "@types/node": "^22.10.7",
+        "jest": "^29.7.0",
+        "mongodb-memory-server": "^10.1.4",
+        "supertest": "^7.0.0",
+        "@types/supertest": "^6.0.2",
+        "ts-jest": "^29.2.5",
+        "tsx": "^4.19.2"
+    }
+}

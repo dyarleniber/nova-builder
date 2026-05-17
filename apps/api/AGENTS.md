@@ -54,9 +54,21 @@ apps/api/
 
 - **`lib/`** — Business operations. One file = one operation (`importDocument`, `translateContent`). Each file uses the factory pattern.
 - **`collections/`** — MongoDB operations only. File names always start with `find`, `insert`, `update`, or `remove`. Each operation is atomic and focused on a single responsibility.
-- **`routes/`** — Thin HTTP handlers. No business logic. They call use cases.
+- **`routes/`** — Thin HTTP handlers. No business logic. They call use cases. See "Routes" section below.
 - **`infrastructure/`** — Anything that wraps an external system: message bus producers, third-party API clients, cache wrappers.
 - **`utils/`** — Pure functions only. No I/O, no DI, no side effects. If it needs dependencies, it's a use case.
+
+## Routes
+
+- **One route per file.** Each file in `src/routes/` defines exactly one HTTP endpoint.
+- **File name = handler name = `{verb}{UrlSegment}`** in camelCase (e.g. `getMe.ts` exports `getMeFactory`; `patchUserEmail.ts` exports `patchUserEmailFactory`). The verb is the HTTP method (`get`, `post`, `patch`, `delete`); the URL segment is the final, meaningful path segment of the route.
+- Each file exports a single `xxxFactory: (deps) => RequestHandler`. **Never** create an `express.Router()` inside a route file.
+- Mounting (`app.get`/`app.patch`/...) and middleware composition (`requireAuth`, `requireWorkspace`, ...) happen exclusively in `src/server.ts`.
+- Route handlers receive **concrete, already-composed** dependencies. They never call other factories themselves.
+
+## Composition Root
+
+`src/entryPoint.ts` is the **only** place where `xxxFactory(...)` is called. Every collection, lib, middleware, and route handler is composed there, then passed into `createServer(...)` and `initAuth(...)`. Neither `server.ts`, `auth.ts`, nor any route or lib file may compose factories — they only receive the resulting functions.
 
 ## Feature Implementation Pattern
 

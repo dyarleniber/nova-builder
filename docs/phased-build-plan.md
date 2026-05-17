@@ -21,8 +21,8 @@ The goal: build one phase, test it end-to-end, then move to the next. Never move
 - `src/infrastructure/auth/requireWorkspace.ts` — resolves workspace from user, attaches to request
 - `src/infrastructure/email/resendClient.ts` + `templates/magic-link.tsx` + `templates/welcome.tsx`
 - `src/lib/bootstrapWorkspaceForUser.ts` — idempotent: creates workspace + onboarding state + sends welcome email
-- `src/routes/me.ts` — `GET /me` (B1.1) + `PATCH /me` (B1.2)
-- `src/routes/health.ts` — `GET /health` (B14.1)
+- `src/routes/getMe.ts` — `GET /me` (B1.1) and `src/routes/patchMe.ts` — `PATCH /me` (B1.2)
+- `src/routes/getHealth.ts` — `GET /health` (B14.1)
 - Cross-cutting middleware: auth guard (X1), workspace scoping (X2), input validation (X3), error handling (X4), rate limiting (X5)
 - `apps/api/.env.example` with all required variables
 

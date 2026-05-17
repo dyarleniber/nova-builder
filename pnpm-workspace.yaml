@@ -9,6 +9,9 @@ allowBuilds:
     '@nx/nx-linux-x64-gnu': true
     '@nx/nx-linux-arm64-gnu': true
     esbuild: true
+    mongodb-memory-server: true
+    msgpackr-extract: true
+    sharp: true
 
 peerDependencyRules:
     allowedVersions:

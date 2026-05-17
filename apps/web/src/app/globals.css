@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* ── Surfaces ─────────────────────────────────── */
+        --background: 37 23% 93%; /* ivory */
+        --foreground: 0 0% 8%; /* ink */
+        --card: 38 34% 95%; /* ivory soft */
+        --card-foreground: 0 0% 8%;
+        --popover: 0 0% 100%; /* white */
+        --popover-foreground: 0 0% 8%;
+
+        /* ── Primary (brand) ──────────────────────────── */
+        --primary: 202 61% 14%; /* deep blue */
+        --primary-foreground: 37 23% 93%;
+
+        /* ── Secondary / muted / accent ───────────────── */
+        --secondary: 36 23% 89%; /* ivory alt */
+        --secondary-foreground: 202 61% 14%;
+        --muted: 36 23% 89%;
+        --muted-foreground: 0 0% 29%; /* ink muted — AA on ivory */
+        --accent: 36 23% 89%; /* subtle hover bg */
+        --accent-foreground: 202 61% 14%;
+
+        /* ── Status ───────────────────────────────────── */
+        --destructive: 353 51% 46%;
+        --destructive-foreground: 37 23% 93%;
+        --success: 146 33% 37%;
+        --success-foreground: 37 23% 93%;
+        --warning: 34 63% 50%;
+        --warning-foreground: 0 0% 8%;
+        --info: 200 19% 46%;
+        --info-foreground: 37 23% 93%;
+
+        /* ── Lines / inputs / focus ───────────────────── */
+        --border: 36 17% 82%;
+        --input: 36 13% 69%;
+        --ring: 202 61% 14%;
+
+        /* ── Brand layer (use sparingly) ──────────────── */
+        --brand-ink-blue: 202 61% 14%;
+        --brand-ivory: 37 23% 93%;
+        --brand-accent: 41 40% 58%; /* muted gold */
+        --brand-accent-soft: 42 46% 69%;
+
+        /* ── Geometry ─────────────────────────────────── */
+        --radius: 0.5rem; /* 8px base */
+
+        /* ── Typography ───────────────────────────────── */
+        --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    }
+
+    .dark {
+        --background: 204 69% 10%; /* pressed blue */
+        --foreground: 37 23% 93%;
+        --card: 202 61% 14%; /* deep blue */
+        --card-foreground: 37 23% 93%;
+        --popover: 201 53% 19%; /* lifted blue */
+        --popover-foreground: 37 23% 93%;
+
+        --primary: 37 23% 93%; /* invert: ivory on dark */
+        --primary-foreground: 202 61% 14%;
+
+        --secondary: 201 53% 19%;
+        --secondary-foreground: 37 23% 93%;
+        --muted: 201 53% 19%;
+        --muted-foreground: 36 15% 77%;
+        --accent: 201 53% 19%;
+        --accent-foreground: 37 23% 93%;
+
+        --destructive: 353 51% 56%;
+        --destructive-foreground: 37 23% 93%;
+        --success: 146 33% 47%;
+        --success-foreground: 0 0% 8%;
+        --warning: 34 63% 60%;
+        --warning-foreground: 0 0% 8%;
+        --info: 200 19% 56%;
+        --info-foreground: 0 0% 8%;
+
+        --border: 200 19% 25%;
+        --input: 200 19% 35%;
+        --ring: 41 40% 58%; /* gold focus ring on dark */
+    }
+
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        font-feature-settings:
+            'rlig' 1,
+            'calt' 1;
+    }
+}

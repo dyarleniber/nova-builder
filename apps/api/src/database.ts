@@ -1,0 +1,25 @@
+import { MongoClient } from 'mongodb';
+import { config } from './config.js';
+import { logger } from './logger.js';
+
+let client: MongoClient | null = null;
+
+export const mongoClient = (): MongoClient => {
+    if (!client) throw new Error('MongoDB client not initialized');
+    return client;
+};
+
+export const connectDatabase = async (): Promise<void> => {
+    client = new MongoClient(config.db.uri);
+    await client.connect();
+    logger.info('Connected to MongoDB');
+
+    const db = client.db();
+    await db.collection(config.db.collections.workspaces).createIndex({ ownerId: 1 }, { unique: true });
+    await db.collection(config.db.collections.onboardingStates).createIndex({ workspaceId: 1 }, { unique: true });
+};
+
+export const disconnectDatabase = async (): Promise<void> => {
+    await client?.close();
+    logger.info('Disconnected from MongoDB');
+};

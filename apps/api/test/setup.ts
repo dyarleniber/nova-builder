@@ -1,0 +1,9 @@
+process.env.PORT = '3001';
+process.env.NODE_ENV = 'test';
+process.env.API_BASE_URL = 'http://localhost:3001';
+process.env.MONGODB_URI = 'mongodb://localhost:27017/test';
+process.env.REDIS_URL = 'redis://localhost:6379';
+process.env.BETTER_AUTH_SECRET = 'test-secret-at-least-32-chars-long-!!';
+process.env.RESEND_API_KEY = 're_test_key';
+process.env.EMAIL_FROM = 'test@example.com';
+process.env.TRUSTED_ORIGINS = 'http://localhost:3000';
