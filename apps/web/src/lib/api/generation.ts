@@ -1,4 +1,5 @@
-import type { Post } from '@nova-builder/types';
+import type { Post, GenerationFeedbackType } from '@nova-builder/types';
+import type { GenerateOnDemandInput } from '@nova-builder/validators';
 import { apiFetch } from './apiFetch';
 
 export interface GenerationJobStatus {
@@ -27,4 +28,22 @@ export const postGenerateImage = (postId: string, prompt?: string) =>
     apiFetch<Post>('/generate/image', {
         method: 'POST',
         body: JSON.stringify({ postId, prompt })
+    });
+
+export const postGenerateOnDemand = (input: GenerateOnDemandInput) =>
+    apiFetch<Post[]>('/generate/on-demand', {
+        method: 'POST',
+        body: JSON.stringify(input)
+    });
+
+export const postGenerateOnDemandVariants = (draftId: string, feedbackNote?: string) =>
+    apiFetch<Post[]>(`/generate/on-demand/${draftId}/variants`, {
+        method: 'POST',
+        body: JSON.stringify({ feedbackNote })
+    });
+
+export const postGenerationFeedback = (postId: string, feedbackType: GenerationFeedbackType, reason?: string) =>
+    apiFetch<{ id: string }>('/generate/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ postId, feedbackType, reason })
     });

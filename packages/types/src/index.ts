@@ -184,3 +184,29 @@ export interface GenerationEvent {
     detail: string | null;
     occurredAt: Date;
 }
+
+export type TemplateCategory =
+    | 'announcement'
+    | 'promotion'
+    | 'behind-the-scenes'
+    | 'customer-story'
+    | 'product-spotlight'
+    | 'educational'
+    | 'seasonal'
+    | 'holiday'
+    | 'motivational';
+
+export interface Template {
+    id: string;
+    workspaceId: string | null;
+    name: string;
+    category: TemplateCategory;
+    description: string;
+    promptStructure: string;
+    exampleOutput: string | null;
+    isSystem: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export type GenerationFeedbackType = 'kept-as-is' | 'edited-heavily' | 'rejected';

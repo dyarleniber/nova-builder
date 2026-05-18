@@ -164,6 +164,49 @@ export const GeneratePreviewSchema = z.object({
 });
 export type GeneratePreviewInput = z.infer<typeof GeneratePreviewSchema>;
 
+export const GenerateOnDemandSchema = z.discriminatedUnion('type', [
+    z.object({
+        type: z.literal('template'),
+        templateId: z.string().min(1),
+        variantCount: z.number().int().min(1).max(5).default(3)
+    }),
+    z.object({
+        type: z.literal('prompt'),
+        text: z.string().min(1).max(1000),
+        variantCount: z.number().int().min(1).max(5).default(3)
+    }),
+    z.object({
+        type: z.literal('asset'),
+        assetId: z.string().min(1),
+        prompt: z.string().max(500).optional(),
+        variantCount: z.number().int().min(1).max(5).default(3)
+    })
+]);
+export type GenerateOnDemandInput = z.infer<typeof GenerateOnDemandSchema>;
+
+export const GenerateVariantsSchema = z.object({
+    feedbackNote: z.string().max(500).optional()
+});
+export type GenerateVariantsInput = z.infer<typeof GenerateVariantsSchema>;
+
+export const GenerationFeedbackSchema = z.object({
+    postId: z.string().min(1),
+    feedbackType: z.enum(['kept-as-is', 'edited-heavily', 'rejected']),
+    reason: z.string().max(500).optional()
+});
+export type GenerationFeedbackInput = z.infer<typeof GenerationFeedbackSchema>;
+
+export const BulkApproveSchema = z
+    .object({
+        postIds: z.array(z.string().min(1)).min(1).optional(),
+        dateFrom: z.string().datetime().optional(),
+        dateTo: z.string().datetime().optional()
+    })
+    .refine((data) => data.postIds !== undefined || (data.dateFrom !== undefined && data.dateTo !== undefined), {
+        message: 'Either postIds or a dateFrom+dateTo range is required'
+    });
+export type BulkApproveInput = z.infer<typeof BulkApproveSchema>;
+
 export const StrategyFromQuestionnaireSchema = z.object({
     goals: z
         .array(z.enum(['awareness', 'engagement', 'leads', 'sales', 'retention']))

@@ -22,7 +22,9 @@ export const config: Config = {
             strategies: 'strategies',
             posts: 'posts',
             postRevisions: 'post_revisions',
-            auditLogs: 'audit_logs'
+            auditLogs: 'audit_logs',
+            templates: 'templates',
+            generationFeedback: 'generation_feedback'
         }
     },
     redis: { url: 'redis://localhost:6379' },

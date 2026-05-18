@@ -68,6 +68,12 @@ export interface ServerDeps {
     postPostStatus: RequestHandler;
     deletePost: RequestHandler;
     postPostMarkShared: RequestHandler;
+    postPostsBulkApprove: RequestHandler;
+    postGenerateOnDemand: RequestHandler;
+    postGenerateOnDemandVariants: RequestHandler;
+    postGenerateFeedback: RequestHandler;
+    getTemplates: RequestHandler;
+    getTemplate: RequestHandler;
     devUploadsRouter?: Router;
 }
 
@@ -133,14 +139,27 @@ export const createServer = (deps: ServerDeps): Express => {
     app.post('/generate/preview', deps.requireAuth, deps.requireWorkspace, deps.postGeneratePreview);
     app.post('/generate/rewrite-caption', deps.requireAuth, deps.requireWorkspace, deps.postGenerateRewriteCaption);
     app.post('/generate/image', deps.requireAuth, deps.requireWorkspace, deps.postGenerateImage);
+    app.post('/generate/on-demand', deps.requireAuth, deps.requireWorkspace, deps.postGenerateOnDemand);
+    app.post(
+        '/generate/on-demand/:draftId/variants',
+        deps.requireAuth,
+        deps.requireWorkspace,
+        deps.postGenerateOnDemandVariants
+    );
+    app.post('/generate/feedback', deps.requireAuth, deps.requireWorkspace, deps.postGenerateFeedback);
     app.get('/generate/jobs/:jobId', deps.requireAuth, deps.getGenerationJob);
 
     app.get('/posts', deps.requireAuth, deps.requireWorkspace, deps.getPosts);
+    // registered before /:postId so Express doesn't interpret 'bulk-approve' as a param
+    app.post('/posts/bulk-approve', deps.requireAuth, deps.requireWorkspace, deps.postPostsBulkApprove);
     app.get('/posts/:postId', deps.requireAuth, deps.requireWorkspace, deps.getPost);
     app.patch('/posts/:postId', deps.requireAuth, deps.requireWorkspace, deps.patchPost);
     app.post('/posts/:postId/status', deps.requireAuth, deps.requireWorkspace, deps.postPostStatus);
     app.delete('/posts/:postId', deps.requireAuth, deps.requireWorkspace, deps.deletePost);
     app.post('/posts/:postId/mark-shared', deps.requireAuth, deps.requireWorkspace, deps.postPostMarkShared);
+
+    app.get('/templates', deps.requireAuth, deps.requireWorkspace, deps.getTemplates);
+    app.get('/templates/:templateId', deps.requireAuth, deps.requireWorkspace, deps.getTemplate);
 
     app.use(deps.errorHandler);
 

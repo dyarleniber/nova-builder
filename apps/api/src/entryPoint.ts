@@ -72,6 +72,13 @@ import { patchPostFactory } from './routes/patchPost.js';
 import { postPostStatusFactory } from './routes/postPostStatus.js';
 import { deletePostFactory } from './routes/deletePost.js';
 import { postPostMarkSharedFactory } from './routes/postPostMarkShared.js';
+import { postPostsBulkApproveFactory } from './routes/postPostsBulkApprove.js';
+import { postGenerateOnDemandFactory } from './routes/postGenerateOnDemand.js';
+import { postGenerateOnDemandVariantsFactory } from './routes/postGenerateOnDemandVariants.js';
+import { postGenerateFeedbackFactory } from './routes/postGenerateFeedback.js';
+import { getTemplatesFactory } from './routes/getTemplates.js';
+import { getTemplateFactory } from './routes/getTemplate.js';
+import { seedTemplates } from './lib/seedTemplates.js';
 import type { GenerationJobData } from './infrastructure/queues/generationQueue.js';
 
 const start = async () => {
@@ -227,6 +234,29 @@ const start = async () => {
     const postPostStatus = postPostStatusFactory({ findPost, updatePost, insertAuditLog });
     const deletePost = deletePostFactory({ removePost, insertAuditLog });
     const postPostMarkShared = postPostMarkSharedFactory({ findPost, updatePost, insertAuditLog, getCurrentDate });
+    const postPostsBulkApprove = postPostsBulkApproveFactory({ mongoClient, config, getCurrentDate, insertAuditLog });
+
+    const postGenerateOnDemand = postGenerateOnDemandFactory({
+        mongoClient,
+        config,
+        getCurrentDate,
+        logger,
+        textGenerator,
+        imageGenerator
+    });
+    const postGenerateOnDemandVariants = postGenerateOnDemandVariantsFactory({
+        mongoClient,
+        config,
+        getCurrentDate,
+        logger,
+        textGenerator,
+        imageGenerator
+    });
+    const postGenerateFeedback = postGenerateFeedbackFactory({ mongoClient, config, getCurrentDate });
+    const getTemplates = getTemplatesFactory({ mongoClient, config });
+    const getTemplate = getTemplateFactory({ mongoClient, config });
+
+    await seedTemplates({ mongoClient, config });
 
     const app = createServer({
         getHealth,
@@ -269,6 +299,12 @@ const start = async () => {
         postPostStatus,
         deletePost,
         postPostMarkShared,
+        postPostsBulkApprove,
+        postGenerateOnDemand,
+        postGenerateOnDemandVariants,
+        postGenerateFeedback,
+        getTemplates,
+        getTemplate,
         devUploadsRouter
     });
 

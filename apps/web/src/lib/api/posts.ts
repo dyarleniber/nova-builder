@@ -34,3 +34,15 @@ export const updatePostStatus = (postId: string, action: 'approve' | 'reject' | 
 export const deletePost = (postId: string) => apiFetch<void>(`/posts/${postId}`, { method: 'DELETE' });
 
 export const markPostShared = (postId: string) => apiFetch<Post>(`/posts/${postId}/mark-shared`, { method: 'POST' });
+
+export interface BulkApproveOptions {
+    postIds?: string[];
+    dateFrom?: string;
+    dateTo?: string;
+}
+
+export const bulkApprovePosts = (options: BulkApproveOptions) =>
+    apiFetch<Post[]>('/posts/bulk-approve', {
+        method: 'POST',
+        body: JSON.stringify(options)
+    });

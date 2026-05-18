@@ -31,6 +31,8 @@ export interface Config {
             posts: string;
             postRevisions: string;
             auditLogs: string;
+            templates: string;
+            generationFeedback: string;
         };
     };
     redis: {
@@ -181,6 +183,30 @@ export interface PostDocument {
     revisions: PostRevisionDocument[];
     createdAt: Date;
     updatedAt: Date;
+}
+
+export interface TemplateDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string | null;
+    name: string;
+    category: string;
+    description: string;
+    promptStructure: string;
+    exampleOutput: string | null;
+    isSystem: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface GenerationFeedbackDocument {
+    _id?: import('mongodb').ObjectId;
+    id: string;
+    workspaceId: string;
+    postId: string;
+    feedbackType: 'kept-as-is' | 'edited-heavily' | 'rejected';
+    reason: string | null;
+    createdAt: Date;
 }
 
 export interface AuditLogDocument {
