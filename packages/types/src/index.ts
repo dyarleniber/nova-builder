@@ -210,3 +210,26 @@ export interface Template {
 }
 
 export type GenerationFeedbackType = 'kept-as-is' | 'edited-heavily' | 'rejected';
+
+export type NotificationType = 'posts_ready' | 'post_published' | 'post_failed' | 'week_generated';
+
+export interface Notification {
+    id: string;
+    workspaceId: string;
+    userId: string;
+    type: NotificationType;
+    title: string;
+    body: string;
+    readAt: Date | null;
+    createdAt: Date;
+}
+
+export interface FeedbackSubmission {
+    id: string;
+    userId: string;
+    workspaceId: string;
+    rating: number;
+    text: string | null;
+    route: string | null;
+    createdAt: Date;
+}

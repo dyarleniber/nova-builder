@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth/client';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 interface Props {
     user: User;
@@ -39,8 +40,15 @@ export const AppShell = ({ user, children }: Props) => {
                         <Link href="/brand-kit" className="text-sm text-muted-foreground hover:text-foreground">
                             Brand kit
                         </Link>
+                        <Link href="/strategy" className="text-sm text-muted-foreground hover:text-foreground">
+                            Strategy
+                        </Link>
                     </nav>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                        <NotificationBell />
+                        <Link href="/settings" className="text-sm text-muted-foreground hover:text-foreground">
+                            Settings
+                        </Link>
                         <span className="text-sm text-muted-foreground">{user.email}</span>
                         <Button variant="ghost" size="sm" onClick={handleSignOut}>
                             Sign out

@@ -33,6 +33,8 @@ export interface Config {
             auditLogs: string;
             templates: string;
             generationFeedback: string;
+            notifications: string;
+            feedback: string;
         };
     };
     redis: {
@@ -206,6 +208,29 @@ export interface GenerationFeedbackDocument {
     postId: string;
     feedbackType: 'kept-as-is' | 'edited-heavily' | 'rejected';
     reason: string | null;
+    createdAt: Date;
+}
+
+export interface NotificationDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    userId: string;
+    type: string;
+    title: string;
+    body: string;
+    readAt: Date | null;
+    createdAt: Date;
+}
+
+export interface FeedbackDocument {
+    _id?: import('mongodb').ObjectId;
+    id: string;
+    workspaceId: string;
+    userId: string;
+    rating: number;
+    text: string | null;
+    route: string | null;
     createdAt: Date;
 }
 

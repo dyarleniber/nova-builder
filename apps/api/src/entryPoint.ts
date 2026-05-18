@@ -78,6 +78,17 @@ import { postGenerateOnDemandVariantsFactory } from './routes/postGenerateOnDema
 import { postGenerateFeedbackFactory } from './routes/postGenerateFeedback.js';
 import { getTemplatesFactory } from './routes/getTemplates.js';
 import { getTemplateFactory } from './routes/getTemplate.js';
+import { getStrategyImportantDatesFactory } from './routes/getStrategyImportantDates.js';
+import { postStrategyImportantDateFactory } from './routes/postStrategyImportantDate.js';
+import { patchStrategyImportantDateFactory } from './routes/patchStrategyImportantDate.js';
+import { deleteStrategyImportantDateFactory } from './routes/deleteStrategyImportantDate.js';
+import { getNotificationsFactory } from './routes/getNotifications.js';
+import { postNotificationsMarkReadFactory } from './routes/postNotificationsMarkRead.js';
+import { getNotificationPreferencesFactory } from './routes/getNotificationPreferences.js';
+import { patchNotificationPreferencesFactory } from './routes/patchNotificationPreferences.js';
+import { postFeedbackFactory } from './routes/postFeedback.js';
+import { getWorkersHealthFactory } from './routes/getWorkersHealth.js';
+import { getAuth } from './auth.js';
 import { seedTemplates } from './lib/seedTemplates.js';
 import type { GenerationJobData } from './infrastructure/queues/generationQueue.js';
 
@@ -256,6 +267,21 @@ const start = async () => {
     const getTemplates = getTemplatesFactory({ mongoClient, config });
     const getTemplate = getTemplateFactory({ mongoClient, config });
 
+    const getStrategyImportantDates = getStrategyImportantDatesFactory({ findStrategy });
+    const postStrategyImportantDate = postStrategyImportantDateFactory({ mongoClient, config, getCurrentDate });
+    const patchStrategyImportantDate = patchStrategyImportantDateFactory({ mongoClient, config, getCurrentDate });
+    const deleteStrategyImportantDate = deleteStrategyImportantDateFactory({ mongoClient, config, getCurrentDate });
+
+    const getNotifications = getNotificationsFactory({ mongoClient, config });
+    const postNotificationsMarkRead = postNotificationsMarkReadFactory({ mongoClient, config });
+    const auth = getAuth();
+    const getNotificationPreferences = getNotificationPreferencesFactory({ auth });
+    const patchNotificationPreferences = patchNotificationPreferencesFactory({ auth });
+
+    const postFeedback = postFeedbackFactory({ mongoClient, config });
+
+    const getWorkersHealth = getWorkersHealthFactory({ ingestionQueue, classificationQueue, generationQueue });
+
     await seedTemplates({ mongoClient, config });
 
     const app = createServer({
@@ -305,6 +331,16 @@ const start = async () => {
         postGenerateFeedback,
         getTemplates,
         getTemplate,
+        getStrategyImportantDates,
+        postStrategyImportantDate,
+        patchStrategyImportantDate,
+        deleteStrategyImportantDate,
+        getNotifications,
+        postNotificationsMarkRead,
+        getNotificationPreferences,
+        patchNotificationPreferences,
+        postFeedback,
+        getWorkersHealth,
         devUploadsRouter
     });
 

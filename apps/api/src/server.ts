@@ -74,6 +74,16 @@ export interface ServerDeps {
     postGenerateFeedback: RequestHandler;
     getTemplates: RequestHandler;
     getTemplate: RequestHandler;
+    getStrategyImportantDates: RequestHandler;
+    postStrategyImportantDate: RequestHandler;
+    patchStrategyImportantDate: RequestHandler;
+    deleteStrategyImportantDate: RequestHandler;
+    getNotifications: RequestHandler;
+    postNotificationsMarkRead: RequestHandler;
+    getNotificationPreferences: RequestHandler;
+    patchNotificationPreferences: RequestHandler;
+    postFeedback: RequestHandler;
+    getWorkersHealth: RequestHandler;
     devUploadsRouter?: Router;
 }
 
@@ -125,6 +135,22 @@ export const createServer = (deps: ServerDeps): Express => {
     app.patch('/assets/:assetId', deps.requireAuth, deps.requireWorkspace, deps.patchAsset);
     app.delete('/assets/:assetId', deps.requireAuth, deps.requireWorkspace, deps.deleteAsset);
 
+    // Important dates — registered before /strategy and /strategy/:... to avoid parameter conflicts
+    app.get('/strategy/important-dates', deps.requireAuth, deps.requireWorkspace, deps.getStrategyImportantDates);
+    app.post('/strategy/important-dates', deps.requireAuth, deps.requireWorkspace, deps.postStrategyImportantDate);
+    app.patch(
+        '/strategy/important-dates/:dateId',
+        deps.requireAuth,
+        deps.requireWorkspace,
+        deps.patchStrategyImportantDate
+    );
+    app.delete(
+        '/strategy/important-dates/:dateId',
+        deps.requireAuth,
+        deps.requireWorkspace,
+        deps.deleteStrategyImportantDate
+    );
+
     app.post(
         '/strategy/from-questionnaire',
         deps.requireAuth,
@@ -160,6 +186,15 @@ export const createServer = (deps: ServerDeps): Express => {
 
     app.get('/templates', deps.requireAuth, deps.requireWorkspace, deps.getTemplates);
     app.get('/templates/:templateId', deps.requireAuth, deps.requireWorkspace, deps.getTemplate);
+
+    app.get('/notifications', deps.requireAuth, deps.requireWorkspace, deps.getNotifications);
+    app.post('/notifications/mark-read', deps.requireAuth, deps.requireWorkspace, deps.postNotificationsMarkRead);
+    app.get('/notifications/preferences', deps.requireAuth, deps.getNotificationPreferences);
+    app.patch('/notifications/preferences', deps.requireAuth, deps.patchNotificationPreferences);
+
+    app.post('/feedback', deps.requireAuth, deps.requireWorkspace, deps.postFeedback);
+
+    app.get('/health/workers', deps.getWorkersHealth);
 
     app.use(deps.errorHandler);
 

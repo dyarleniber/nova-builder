@@ -64,7 +64,9 @@ export const config = Object.freeze({
             postRevisions: 'post_revisions',
             auditLogs: 'audit_logs',
             templates: 'templates',
-            generationFeedback: 'generation_feedback'
+            generationFeedback: 'generation_feedback',
+            notifications: 'notifications',
+            feedback: 'feedback'
         }
     },
     redis: {

@@ -196,6 +196,55 @@ export const GenerationFeedbackSchema = z.object({
 });
 export type GenerationFeedbackInput = z.infer<typeof GenerationFeedbackSchema>;
 
+export const CreateImportantDateSchema = z.object({
+    label: z.string().min(1).max(200),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format'),
+    type: z.enum(['promote', 'celebrate', 'remind']),
+    description: z.string().max(500).optional()
+});
+export type CreateImportantDateInput = z.infer<typeof CreateImportantDateSchema>;
+
+export const PatchImportantDateSchema = z.object({
+    label: z.string().min(1).max(200).optional(),
+    date: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional(),
+    type: z.enum(['promote', 'celebrate', 'remind']).optional(),
+    description: z.string().max(500).optional()
+});
+export type PatchImportantDateInput = z.infer<typeof PatchImportantDateSchema>;
+
+export const MarkNotificationsReadSchema = z
+    .object({
+        ids: z.array(z.string().min(1)).min(1).optional(),
+        all: z.boolean().optional()
+    })
+    .refine((d) => d.ids !== undefined || d.all === true, {
+        message: 'Either ids or all:true is required'
+    });
+export type MarkNotificationsReadInput = z.infer<typeof MarkNotificationsReadSchema>;
+
+export const PatchNotificationPreferencesSchema = z.object({
+    channels: z.object({ email: z.boolean(), inApp: z.boolean() }).optional(),
+    events: z
+        .object({
+            postsReady: z.boolean(),
+            postsPublished: z.boolean(),
+            failures: z.boolean(),
+            weeklyDigest: z.boolean()
+        })
+        .optional()
+});
+export type PatchNotificationPreferencesInput = z.infer<typeof PatchNotificationPreferencesSchema>;
+
+export const SubmitFeedbackSchema = z.object({
+    rating: z.number().int().min(1).max(5),
+    text: z.string().max(2000).optional(),
+    route: z.string().max(200).optional()
+});
+export type SubmitFeedbackInput = z.infer<typeof SubmitFeedbackSchema>;
+
 export const BulkApproveSchema = z
     .object({
         postIds: z.array(z.string().min(1)).min(1).optional(),

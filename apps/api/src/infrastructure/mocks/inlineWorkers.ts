@@ -141,4 +141,40 @@ export const registerInlineWorkers = (
             logger.info('[mock] generation complete', { workspaceId, type, count: postsToCreate });
         }
     });
+
+    // W11 EmailDigest — stub
+    // Runs daily/weekly to send digest emails of posts pending approval
+    setInterval(
+        async () => {
+            const workspaces = await mongoClient()
+                .db()
+                .collection('workspaces')
+                .find({}, { projection: { id: 1 } })
+                .toArray();
+            for (const ws of workspaces) {
+                const workspaceId = ws.id as string;
+                logger.info('[mock W11] EmailDigest job skipped — implement when email digest template is ready', {
+                    workspaceId
+                });
+            }
+        },
+        24 * 60 * 60 * 1000
+    );
+
+    // W12 NotificationDispatch — stub
+    // Handles in-app + email notification delivery for post-ready events
+    setInterval(
+        async () => {
+            const workspaces = await mongoClient()
+                .db()
+                .collection('workspaces')
+                .find({}, { projection: { id: 1 } })
+                .toArray();
+            for (const ws of workspaces) {
+                const workspaceId = ws.id as string;
+                logger.info('[mock W12] NotificationDispatch: dispatching for workspace', { workspaceId });
+            }
+        },
+        5 * 60 * 1000
+    );
 };
