@@ -12,6 +12,10 @@ interface Props {
 export default async function AuthLayout({ children }: Props) {
     const me: MeResponse = await getMe().catch(() => redirect('/sign-in'));
 
+    if (!me.onboarding.completedAt) {
+        redirect('/onboarding');
+    }
+
     return (
         <WorkspaceProvider value={me}>
             <AppShell user={me.user}>{children}</AppShell>

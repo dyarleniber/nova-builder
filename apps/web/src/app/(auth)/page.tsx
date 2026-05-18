@@ -9,10 +9,6 @@ import { Button } from '@/components/ui/Button';
 export default async function RootPage() {
     const me = await getMe().catch(() => redirect('/sign-in'));
 
-    if (!me.onboarding.completedAt) {
-        redirect('/onboarding');
-    }
-
     const [assets, posts] = await Promise.all([
         getAssets({ limit: 1 }).catch(() => [] as Awaited<ReturnType<typeof getAssets>>),
         getPosts({ limit: 50 }).catch(() => [] as Awaited<ReturnType<typeof getPosts>>)
