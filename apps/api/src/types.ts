@@ -1,12 +1,13 @@
 import type { MongoClient } from 'mongodb';
 import type { Logger as WinstonLogger } from 'winston';
+import type { PostStatus } from '@nova-builder/types';
 
 export interface Database {
     mongoClient: () => MongoClient;
     disconnect: () => Promise<void>;
 }
 
-export type { User, Workspace, OnboardingState, MeResponse } from '@nova-builder/types';
+export type { User, Workspace, OnboardingState, MeResponse, PostStatus } from '@nova-builder/types';
 
 export interface Config {
     devMocks: boolean;
@@ -27,6 +28,9 @@ export interface Config {
             products: string;
             assets: string;
             strategies: string;
+            posts: string;
+            postRevisions: string;
+            auditLogs: string;
         };
     };
     redis: {
@@ -149,4 +153,45 @@ export interface StrategyDocument {
     targetAudience: string | null;
     createdAt: Date;
     updatedAt: Date;
+}
+
+export interface PostRevisionDocument {
+    id: string;
+    caption: string;
+    hashtags: string[];
+    editedAt: Date;
+    editedBy: 'ai' | 'user';
+}
+
+export interface PostDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    status: PostStatus | 'deleted';
+    caption: string;
+    hashtags: string[];
+    imageUrl: string | null;
+    imagePrompt: string | null;
+    pillar: string | null;
+    scheduledAt: Date | null;
+    publishedAt: Date | null;
+    sharedAt: Date | null;
+    platform: string | null;
+    generationJobId: string | null;
+    revisions: PostRevisionDocument[];
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface AuditLogDocument {
+    _id?: unknown;
+    id: string;
+    workspaceId: string;
+    entityType: 'post';
+    entityId: string;
+    action: string;
+    before: Record<string, unknown> | null;
+    after: Record<string, unknown> | null;
+    performedBy: 'user' | 'system';
+    performedAt: Date;
 }

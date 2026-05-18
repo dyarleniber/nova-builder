@@ -19,7 +19,10 @@ export const config: Config = {
             brandKits: 'brand_kits',
             products: 'products',
             assets: 'assets',
-            strategies: 'strategies'
+            strategies: 'strategies',
+            posts: 'posts',
+            postRevisions: 'post_revisions',
+            auditLogs: 'audit_logs'
         }
     },
     redis: { url: 'redis://localhost:6379' },

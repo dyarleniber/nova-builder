@@ -17,12 +17,22 @@ import { findAssetsFactory } from './collections/findAssets.js';
 import { findAssetFactory } from './collections/findAsset.js';
 import { updateAssetFactory } from './collections/updateAsset.js';
 import { removeAssetFactory } from './collections/removeAsset.js';
+import { findStrategyFactory } from './collections/findStrategy.js';
+import { findPostsFactory } from './collections/findPosts.js';
+import { findPostFactory } from './collections/findPost.js';
+import { updatePostFactory } from './collections/updatePost.js';
+import { removePostFactory } from './collections/removePost.js';
+import { insertAuditLogFactory } from './collections/insertAuditLog.js';
 import { sendWelcomeEmail } from './infrastructure/email/resendClient.js';
 import { createR2Storage } from './infrastructure/storage/r2Storage.js';
 import { createIngestionQueue, type IngestionQueue } from './infrastructure/queues/ingestionQueue.js';
 import { createClassificationQueue, type ClassificationQueue } from './infrastructure/queues/classificationQueue.js';
+import { createGenerationQueue, type GenerationQueue } from './infrastructure/queues/generationQueue.js';
+import { createTextGenerator } from './infrastructure/ai/text/createTextGenerator.js';
+import { createImageGenerator } from './infrastructure/ai/image/createImageGenerator.js';
 import { createInMemoryQueue } from './infrastructure/mocks/inMemoryQueue.js';
 import { createMockR2Storage } from './infrastructure/mocks/mockR2Storage.js';
+import { createMockImageGenerator } from './infrastructure/mocks/mockImageGenerator.js';
 import { createDevUploadsRouter } from './infrastructure/mocks/devUploadsRouter.js';
 import { registerInlineWorkers } from './infrastructure/mocks/inlineWorkers.js';
 import { getHealthFactory } from './routes/getHealth.js';
@@ -48,6 +58,21 @@ import { getAssetFactory } from './routes/getAsset.js';
 import { patchAssetFactory } from './routes/patchAsset.js';
 import { deleteAssetFactory } from './routes/deleteAsset.js';
 import { postStrategyFromQuestionnaireFactory } from './routes/postStrategyFromQuestionnaire.js';
+import { getStrategyFactory } from './routes/getStrategy.js';
+import { patchStrategyFactory } from './routes/patchStrategy.js';
+import { postGenerateInitialWeekFactory } from './routes/postGenerateInitialWeek.js';
+import { postGenerateRegenerateWeekFactory } from './routes/postGenerateRegenerateWeek.js';
+import { postGeneratePreviewFactory } from './routes/postGeneratePreview.js';
+import { postGenerateRewriteCaptionFactory } from './routes/postGenerateRewriteCaption.js';
+import { postGenerateImageFactory } from './routes/postGenerateImage.js';
+import { getGenerationJobFactory } from './routes/getGenerationJob.js';
+import { getPostsFactory } from './routes/getPosts.js';
+import { getPostFactory } from './routes/getPost.js';
+import { patchPostFactory } from './routes/patchPost.js';
+import { postPostStatusFactory } from './routes/postPostStatus.js';
+import { deletePostFactory } from './routes/deletePost.js';
+import { postPostMarkSharedFactory } from './routes/postPostMarkShared.js';
+import type { GenerationJobData } from './infrastructure/queues/generationQueue.js';
 
 const start = async () => {
     await connectDatabase();
@@ -58,11 +83,20 @@ const start = async () => {
     let r2Storage: ReturnType<typeof createR2Storage>;
     let ingestionQueue: IngestionQueue;
     let classificationQueue: ClassificationQueue;
+    let generationQueue: GenerationQueue;
     let devUploadsRouter: ReturnType<typeof createDevUploadsRouter> | undefined;
+
+    const textGenerator = createTextGenerator({
+        tier: 'quality',
+        projectId: config.ai.vertexProjectId,
+        location: config.ai.vertexLocation
+    });
+    let imageGenerator: ReturnType<typeof createImageGenerator>;
 
     if (config.devMocks) {
         logger.info('Running in dev mock mode — no Redis, R2, or external AI');
         r2Storage = createMockR2Storage() as ReturnType<typeof createR2Storage>;
+        imageGenerator = createMockImageGenerator() as ReturnType<typeof createImageGenerator>;
         const inMemIngestionQueue = createInMemoryQueue<{ workspaceId: string; url: string }>('website-ingestion');
         const inMemClassificationQueue = createInMemoryQueue<{
             workspaceId: string;
@@ -70,17 +104,31 @@ const start = async () => {
             filename: string;
             mimeType: string;
         }>('asset-classification');
-        registerInlineWorkers(mongoClient, inMemIngestionQueue, inMemClassificationQueue);
+        const inMemGenerationQueue = createInMemoryQueue<GenerationJobData>('post-generation');
+        registerInlineWorkers(
+            mongoClient,
+            inMemIngestionQueue,
+            inMemClassificationQueue,
+            inMemGenerationQueue,
+            imageGenerator
+        );
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ingestionQueue = inMemIngestionQueue as any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         classificationQueue = inMemClassificationQueue as any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        generationQueue = inMemGenerationQueue as any;
         devUploadsRouter = createDevUploadsRouter();
     } else {
         const redis = getRedisConnection();
         r2Storage = createR2Storage(config.storage);
+        imageGenerator = createImageGenerator({
+            projectId: config.ai.vertexProjectId,
+            location: config.ai.vertexLocation
+        });
         ingestionQueue = createIngestionQueue(redis);
         classificationQueue = createClassificationQueue(redis);
+        generationQueue = createGenerationQueue(redis);
     }
 
     const findWorkspaceByOwnerId = findWorkspaceByOwnerIdFactory({ mongoClient, config });
@@ -91,6 +139,12 @@ const start = async () => {
     const findAsset = findAssetFactory({ mongoClient, config });
     const updateAsset = updateAssetFactory({ mongoClient, config, getCurrentDate });
     const removeAsset = removeAssetFactory({ mongoClient, config, getCurrentDate });
+    const findStrategy = findStrategyFactory({ mongoClient, config });
+    const findPosts = findPostsFactory({ mongoClient, config });
+    const findPost = findPostFactory({ mongoClient, config });
+    const updatePost = updatePostFactory({ mongoClient, config, getCurrentDate });
+    const removePost = removePostFactory({ mongoClient, config, getCurrentDate });
+    const insertAuditLog = insertAuditLogFactory({ mongoClient, config, getCurrentDate });
 
     const bootstrapWorkspaceForUser = bootstrapWorkspaceForUserFactory({
         mongoClient,
@@ -145,6 +199,34 @@ const start = async () => {
     const deleteAsset = deleteAssetFactory({ removeAsset });
 
     const postStrategyFromQuestionnaire = postStrategyFromQuestionnaireFactory({ mongoClient, config, getCurrentDate });
+    const getStrategy = getStrategyFactory({ findStrategy });
+    const patchStrategy = patchStrategyFactory({ mongoClient, config, getCurrentDate });
+
+    const postGenerateInitialWeek = postGenerateInitialWeekFactory({ generationQueue });
+    const postGenerateRegenerateWeek = postGenerateRegenerateWeekFactory({ generationQueue });
+    const postGeneratePreview = postGeneratePreviewFactory({
+        mongoClient,
+        config,
+        getCurrentDate,
+        logger,
+        textGenerator,
+        imageGenerator
+    });
+    const postGenerateRewriteCaption = postGenerateRewriteCaptionFactory({
+        mongoClient,
+        config,
+        getCurrentDate,
+        textGenerator
+    });
+    const postGenerateImage = postGenerateImageFactory({ mongoClient, config, getCurrentDate, imageGenerator });
+    const getGenerationJob = getGenerationJobFactory({ generationQueue });
+
+    const getPosts = getPostsFactory({ findPosts });
+    const getPost = getPostFactory({ findPost });
+    const patchPost = patchPostFactory({ findPost, updatePost, insertAuditLog });
+    const postPostStatus = postPostStatusFactory({ findPost, updatePost, insertAuditLog });
+    const deletePost = deletePostFactory({ removePost, insertAuditLog });
+    const postPostMarkShared = postPostMarkSharedFactory({ findPost, updatePost, insertAuditLog, getCurrentDate });
 
     const app = createServer({
         getHealth,
@@ -173,6 +255,20 @@ const start = async () => {
         patchAsset,
         deleteAsset,
         postStrategyFromQuestionnaire,
+        getStrategy,
+        patchStrategy,
+        postGenerateInitialWeek,
+        postGenerateRegenerateWeek,
+        postGeneratePreview,
+        postGenerateRewriteCaption,
+        postGenerateImage,
+        getGenerationJob,
+        getPosts,
+        getPost,
+        patchPost,
+        postPostStatus,
+        deletePost,
+        postPostMarkShared,
         devUploadsRouter
     });
 

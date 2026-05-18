@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { toast } from 'sonner';
+import { BrandKitFromQuestionnaireSchema } from '@nova-builder/validators';
+import { handleValidationError } from '@/lib/api/handleValidationError';
 
 const TONE_OPTIONS = [
     'Professional',
@@ -21,18 +23,9 @@ const TONE_OPTIONS = [
     'Educational'
 ];
 
-const schema = z.object({
-    businessName: z.string().min(1, 'Business name is required'),
-    industry: z.string().optional(),
-    description: z.string().optional(),
-    tone: z.array(z.string()).min(1, 'Select at least one tone'),
-    writingStyle: z.string().optional(),
-    targetAudience: z.string().optional(),
-    audienceAge: z.string().optional(),
+const schema = BrandKitFromQuestionnaireSchema.extend({
     competitors: z.string().optional()
 });
-
-type FormValues = z.infer<typeof schema>;
 
 export default function Step4Page() {
     const router = useRouter();
@@ -42,10 +35,11 @@ export default function Step4Page() {
         register,
         handleSubmit,
         control,
+        setError,
         formState: { errors }
-    } = useForm<FormValues>({
+    } = useForm({
         resolver: zodResolver(schema),
-        defaultValues: { tone: [] }
+        defaultValues: { tone: [], competitors: '' }
     });
 
     const getToken = async () => {
@@ -56,7 +50,7 @@ export default function Step4Page() {
         return token;
     };
 
-    const onSubmit = async (values: FormValues) => {
+    const onSubmit = async (values: z.infer<typeof schema>) => {
         setSaving(true);
         try {
             const token = await getToken();
@@ -68,7 +62,7 @@ export default function Step4Page() {
                       .filter(Boolean)
                 : [];
 
-            await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/brand-kit/from-questionnaire`, {
+            const brandKitRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/brand-kit/from-questionnaire`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({
@@ -82,6 +76,12 @@ export default function Step4Page() {
                     competitors: competitorsList.length > 0 ? competitorsList : undefined
                 })
             });
+
+            if (!brandKitRes.ok) {
+                const handled = await handleValidationError(brandKitRes, setError);
+                if (handled) return;
+                throw new Error('Failed to save brand questionnaire');
+            }
 
             await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/onboarding`, {
                 method: 'PATCH',

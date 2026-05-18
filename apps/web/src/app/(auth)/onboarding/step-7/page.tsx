@@ -8,6 +8,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/Button';
 import { Label } from '@/components/ui/Label';
 import { toast } from 'sonner';
+import { StrategyFromQuestionnaireSchema } from '@nova-builder/validators';
+import { handleValidationError } from '@/lib/api/handleValidationError';
 
 const GOALS = [
     { value: 'awareness', label: 'Brand Awareness' },
@@ -32,14 +34,11 @@ const PLATFORMS = [
     { value: 'tiktok', label: 'TikTok' }
 ] as const;
 
-const schema = z.object({
-    goals: z.array(z.string()).min(1, 'Select at least one goal'),
-    cadence: z.string().min(1, 'Select a posting cadence'),
-    platforms: z.array(z.string()).min(1, 'Select at least one platform'),
-    targetAudience: z.string().optional()
+const schema = StrategyFromQuestionnaireSchema.extend({
+    cadence: z.enum(['daily', '3x_week', '2x_week', 'weekly'], {
+        error: 'Select a posting cadence'
+    })
 });
-
-type FormValues = z.infer<typeof schema>;
 
 export default function Step7Page() {
     const router = useRouter();
@@ -49,12 +48,12 @@ export default function Step7Page() {
         register,
         handleSubmit,
         control,
+        setError,
         formState: { errors }
-    } = useForm<FormValues>({
+    } = useForm({
         resolver: zodResolver(schema),
         defaultValues: {
             goals: [],
-            cadence: '',
             platforms: [],
             targetAudience: ''
         }
@@ -68,12 +67,12 @@ export default function Step7Page() {
         return token;
     };
 
-    const onSubmit = async (values: FormValues) => {
+    const onSubmit = async (values: z.infer<typeof schema>) => {
         setSaving(true);
         try {
             const token = await getToken();
 
-            await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/strategy/from-questionnaire`, {
+            const strategyRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/strategy/from-questionnaire`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({
@@ -83,6 +82,12 @@ export default function Step7Page() {
                     targetAudience: values.targetAudience || undefined
                 })
             });
+
+            if (!strategyRes.ok) {
+                const handled = await handleValidationError(strategyRes, setError);
+                if (handled) return;
+                throw new Error('Failed to save content strategy');
+            }
 
             await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/onboarding`, {
                 method: 'PATCH',

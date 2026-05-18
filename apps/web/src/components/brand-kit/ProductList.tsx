@@ -32,7 +32,7 @@ const ProductForm = ({
         register,
         handleSubmit,
         formState: { errors }
-    } = useForm<CreateProductInput>({
+    } = useForm({
         resolver: zodResolver(CreateProductSchema),
         defaultValues: { promoteInNextCampaign: false, ...defaultValues }
     });

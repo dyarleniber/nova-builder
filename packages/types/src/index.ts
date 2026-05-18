@@ -133,3 +133,54 @@ export interface Strategy {
     createdAt: Date;
     updatedAt: Date;
 }
+
+export type PostStatus = 'draft' | 'needs_approval' | 'approved' | 'scheduled' | 'published' | 'failed';
+
+export interface PostRevision {
+    id: string;
+    caption: string;
+    hashtags: string[];
+    editedAt: Date;
+    editedBy: 'ai' | 'user';
+}
+
+export interface Post {
+    id: string;
+    workspaceId: string;
+    status: PostStatus;
+    caption: string;
+    hashtags: string[];
+    imageUrl: string | null;
+    imagePrompt: string | null;
+    pillar: string | null;
+    scheduledAt: Date | null;
+    publishedAt: Date | null;
+    sharedAt: Date | null;
+    platform: ContentPlatform | null;
+    generationJobId: string | null;
+    revisions: PostRevision[];
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface AuditLog {
+    id: string;
+    workspaceId: string;
+    entityType: 'post';
+    entityId: string;
+    action: string;
+    before: Record<string, unknown> | null;
+    after: Record<string, unknown> | null;
+    performedBy: 'user' | 'system';
+    performedAt: Date;
+}
+
+export interface GenerationEvent {
+    id: string;
+    workspaceId: string;
+    jobId: string;
+    step: string;
+    status: 'started' | 'completed' | 'failed';
+    detail: string | null;
+    occurredAt: Date;
+}

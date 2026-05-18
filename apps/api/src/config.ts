@@ -59,7 +59,10 @@ export const config = Object.freeze({
             brandKits: 'brand_kits',
             products: 'products',
             assets: 'assets',
-            strategies: 'strategies'
+            strategies: 'strategies',
+            posts: 'posts',
+            postRevisions: 'post_revisions',
+            auditLogs: 'audit_logs'
         }
     },
     redis: {

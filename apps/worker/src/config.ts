@@ -51,7 +51,9 @@ export const config = Object.freeze({
         collections: {
             brandKits: 'brand_kits',
             assets: 'assets',
-            onboardingStates: 'onboarding_states'
+            onboardingStates: 'onboarding_states',
+            strategies: 'strategies',
+            posts: 'posts'
         }
     },
     storage: {

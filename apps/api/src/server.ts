@@ -54,6 +54,20 @@ export interface ServerDeps {
     patchAsset: RequestHandler;
     deleteAsset: RequestHandler;
     postStrategyFromQuestionnaire: RequestHandler;
+    getStrategy: RequestHandler;
+    patchStrategy: RequestHandler;
+    postGenerateInitialWeek: RequestHandler;
+    postGenerateRegenerateWeek: RequestHandler;
+    postGeneratePreview: RequestHandler;
+    postGenerateRewriteCaption: RequestHandler;
+    postGenerateImage: RequestHandler;
+    getGenerationJob: RequestHandler;
+    getPosts: RequestHandler;
+    getPost: RequestHandler;
+    patchPost: RequestHandler;
+    postPostStatus: RequestHandler;
+    deletePost: RequestHandler;
+    postPostMarkShared: RequestHandler;
     devUploadsRouter?: Router;
 }
 
@@ -111,6 +125,22 @@ export const createServer = (deps: ServerDeps): Express => {
         deps.requireWorkspace,
         deps.postStrategyFromQuestionnaire
     );
+    app.get('/strategy', deps.requireAuth, deps.requireWorkspace, deps.getStrategy);
+    app.patch('/strategy', deps.requireAuth, deps.requireWorkspace, deps.patchStrategy);
+
+    app.post('/generate/initial-week', deps.requireAuth, deps.requireWorkspace, deps.postGenerateInitialWeek);
+    app.post('/generate/regenerate-week', deps.requireAuth, deps.requireWorkspace, deps.postGenerateRegenerateWeek);
+    app.post('/generate/preview', deps.requireAuth, deps.requireWorkspace, deps.postGeneratePreview);
+    app.post('/generate/rewrite-caption', deps.requireAuth, deps.requireWorkspace, deps.postGenerateRewriteCaption);
+    app.post('/generate/image', deps.requireAuth, deps.requireWorkspace, deps.postGenerateImage);
+    app.get('/generate/jobs/:jobId', deps.requireAuth, deps.getGenerationJob);
+
+    app.get('/posts', deps.requireAuth, deps.requireWorkspace, deps.getPosts);
+    app.get('/posts/:postId', deps.requireAuth, deps.requireWorkspace, deps.getPost);
+    app.patch('/posts/:postId', deps.requireAuth, deps.requireWorkspace, deps.patchPost);
+    app.post('/posts/:postId/status', deps.requireAuth, deps.requireWorkspace, deps.postPostStatus);
+    app.delete('/posts/:postId', deps.requireAuth, deps.requireWorkspace, deps.deletePost);
+    app.post('/posts/:postId/mark-shared', deps.requireAuth, deps.requireWorkspace, deps.postPostMarkShared);
 
     app.use(deps.errorHandler);
 

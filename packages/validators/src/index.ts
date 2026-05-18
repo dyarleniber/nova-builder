@@ -52,10 +52,10 @@ export const PatchBrandKitSchema = z.object({
 export type PatchBrandKitInput = z.infer<typeof PatchBrandKitSchema>;
 
 export const BrandKitFromQuestionnaireSchema = z.object({
-    businessName: z.string().min(1).max(200),
+    businessName: z.string().min(1, 'Business name is required').max(200),
     industry: z.string().max(100).optional(),
     description: z.string().max(2000).optional(),
-    tone: z.array(z.string()).min(1),
+    tone: z.array(z.string()).min(1, 'Select at least one tone'),
     writingStyle: z.string().max(200).optional(),
     targetAudience: z.string().max(500).optional(),
     audienceAge: z.string().max(100).optional(),
@@ -109,10 +109,69 @@ export const PatchAssetSchema = z.object({
 });
 export type PatchAssetInput = z.infer<typeof PatchAssetSchema>;
 
-export const StrategyFromQuestionnaireSchema = z.object({
-    goals: z.array(z.enum(['awareness', 'engagement', 'leads', 'sales', 'retention'])).min(1),
+export const PatchStrategySchema = z.object({
+    goals: z
+        .array(z.enum(['awareness', 'engagement', 'leads', 'sales', 'retention']))
+        .min(1)
+        .optional(),
     cadence: z.enum(['daily', '3x_week', '2x_week', 'weekly']).nullish(),
-    platforms: z.array(z.enum(['instagram', 'facebook', 'linkedin', 'twitter', 'tiktok'])).min(1),
+    platforms: z
+        .array(z.enum(['instagram', 'facebook', 'linkedin', 'twitter', 'tiktok']))
+        .min(1)
+        .optional(),
+    pillars: z
+        .array(
+            z.object({
+                name: z.string().min(1),
+                description: z.string(),
+                percentage: z.number().int().min(0).max(100)
+            })
+        )
+        .optional(),
+    targetAudience: z.string().max(500).nullish()
+});
+export type PatchStrategyInput = z.infer<typeof PatchStrategySchema>;
+
+export const PatchPostSchema = z.object({
+    caption: z.string().max(2200).optional(),
+    hashtags: z.array(z.string()).optional(),
+    imageUrl: z.string().url().nullish(),
+    pillar: z.string().max(100).nullish(),
+    scheduledAt: z.string().datetime().nullish()
+});
+export type PatchPostInput = z.infer<typeof PatchPostSchema>;
+
+export const PostStatusActionSchema = z.object({
+    action: z.enum(['approve', 'reject', 'draft', 'unschedule'])
+});
+export type PostStatusActionInput = z.infer<typeof PostStatusActionSchema>;
+
+export const RewriteCaptionSchema = z.object({
+    postId: z.string().min(1),
+    instruction: z.string().min(1).max(500)
+});
+export type RewriteCaptionInput = z.infer<typeof RewriteCaptionSchema>;
+
+export const GenerateImageSchema = z.object({
+    postId: z.string().min(1),
+    prompt: z.string().min(1).max(500).optional()
+});
+export type GenerateImageInput = z.infer<typeof GenerateImageSchema>;
+
+export const GeneratePreviewSchema = z.object({
+    pillar: z.string().optional(),
+    platform: z.enum(['instagram', 'facebook', 'linkedin', 'twitter', 'tiktok']).optional()
+});
+export type GeneratePreviewInput = z.infer<typeof GeneratePreviewSchema>;
+
+export const StrategyFromQuestionnaireSchema = z.object({
+    goals: z
+        .array(z.enum(['awareness', 'engagement', 'leads', 'sales', 'retention']))
+        .min(1, 'Select at least one goal'),
+    cadence: z.enum(['daily', '3x_week', '2x_week', 'weekly']).nullish(),
+    platforms: z
+        .array(z.enum(['instagram', 'facebook', 'linkedin', 'twitter', 'tiktok']))
+        .min(1, 'Select at least one platform'),
     pillars: z
         .array(
             z.object({

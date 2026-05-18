@@ -2,22 +2,36 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
 import { toast } from 'sonner';
+import { BrandKitFromQuestionnaireSchema } from '@nova-builder/validators';
 import type { BrandKit } from '@nova-builder/types';
+import { handleValidationError } from '@/lib/api/handleValidationError';
 
-const schema = z.object({
-    businessName: z.string().min(1, 'Business name is required'),
-    industry: z.string().optional(),
-    description: z.string().optional(),
-    primaryColor: z.string().optional(),
-    tone: z.string().optional(),
-    targetAudience: z.string().optional()
+const TONE_OPTIONS = [
+    'Professional',
+    'Friendly',
+    'Inspiring',
+    'Bold',
+    'Playful',
+    'Minimal',
+    'Luxurious',
+    'Educational'
+];
+
+const schema = BrandKitFromQuestionnaireSchema.pick({
+    businessName: true,
+    industry: true,
+    description: true,
+    tone: true,
+    targetAudience: true
+}).extend({
+    primaryColor: z.string().optional()
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -32,9 +46,12 @@ export default function Step3Page() {
         register,
         handleSubmit,
         reset,
+        control,
+        setError,
         formState: { errors }
     } = useForm<FormValues>({
-        resolver: zodResolver(schema)
+        resolver: zodResolver(schema),
+        defaultValues: { tone: [] }
     });
 
     const getToken = async () => {
@@ -61,7 +78,7 @@ export default function Step3Page() {
                         industry: data.industry ?? '',
                         description: data.description ?? '',
                         primaryColor: data.primaryColor ?? '',
-                        tone: data.tone?.join(', ') ?? '',
+                        tone: data.tone ?? [],
                         targetAudience: data.targetAudience ?? ''
                     });
                 }
@@ -85,14 +102,7 @@ export default function Step3Page() {
         try {
             const token = await getToken();
 
-            const toneArray = values.tone
-                ? values.tone
-                      .split(',')
-                      .map((t) => t.trim())
-                      .filter(Boolean)
-                : [];
-
-            await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/brand-kit`, {
+            const brandKitRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/brand-kit`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({
@@ -100,10 +110,16 @@ export default function Step3Page() {
                     industry: values.industry || null,
                     description: values.description || null,
                     primaryColor: values.primaryColor || null,
-                    tone: toneArray,
+                    tone: values.tone,
                     targetAudience: values.targetAudience || null
                 })
             });
+
+            if (!brandKitRes.ok) {
+                const handled = await handleValidationError(brandKitRes, setError);
+                if (handled) return;
+                throw new Error('Failed to save brand kit');
+            }
 
             await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/onboarding`, {
                 method: 'PATCH',
@@ -150,7 +166,7 @@ export default function Step3Page() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                        <Label htmlFor="businessName">Business Name</Label>
+                        <Label htmlFor="businessName">Business Name *</Label>
                         {isAiSuggested('businessName') && (
                             <span className="text-xs text-muted-foreground">(AI suggested)</span>
                         )}
@@ -195,16 +211,46 @@ export default function Step3Page() {
                     <Input id="primaryColor" {...register('primaryColor')} placeholder="#3B82F6" />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-3">
                     <div className="flex items-center gap-2">
-                        <Label htmlFor="tone">Brand Tone</Label>
+                        <Label>
+                            Brand Tone *{' '}
+                            <span className="font-normal text-muted-foreground">(select all that apply)</span>
+                        </Label>
                         {isAiSuggested('tone') && <span className="text-xs text-muted-foreground">(AI suggested)</span>}
                     </div>
-                    <Input
-                        id="tone"
-                        {...register('tone')}
-                        placeholder="e.g. Professional, Friendly, Bold (comma-separated)"
+                    <Controller
+                        name="tone"
+                        control={control}
+                        render={({ field }) => (
+                            <div className="flex flex-wrap gap-2">
+                                {TONE_OPTIONS.map((option) => {
+                                    const selected = field.value.includes(option);
+                                    return (
+                                        <button
+                                            key={option}
+                                            type="button"
+                                            onClick={() => {
+                                                field.onChange(
+                                                    selected
+                                                        ? field.value.filter((v) => v !== option)
+                                                        : [...field.value, option]
+                                                );
+                                            }}
+                                            className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                                                selected
+                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                    : 'border-border bg-background hover:border-primary hover:bg-accent'
+                                            }`}
+                                        >
+                                            {option}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     />
+                    {errors.tone && <p className="text-sm text-destructive">{errors.tone.message}</p>}
                 </div>
 
                 <div className="space-y-2">
