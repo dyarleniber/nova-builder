@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 import { config } from '../../config.js';
-import * as mockEmailer from '../mocks/mockEmailer.js';
+import { logger } from '../../logger.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -55,17 +55,16 @@ export const emailer: Emailer = {
 };
 
 export const sendMagicLinkEmail = async ({ to, url }: { to: string; url: string }): Promise<void> => {
-    console.log('Sending magic link email to', to, url, config.devMocks);
-    if (config.devMocks) {
-        await mockEmailer.sendMagicLinkEmail({ to, url });
+    if (config.email.transport === 'console') {
+        logger.info('DEV magic link — paste this URL into your browser to sign in', { to, url });
         return;
     }
     await emailer.sendTemplated({ to, template: 'magic-link', data: { url } });
 };
 
 export const sendWelcomeEmail = async ({ to }: { to: string }): Promise<void> => {
-    if (config.devMocks) {
-        await mockEmailer.sendWelcomeEmail({ to });
+    if (config.email.transport === 'console') {
+        logger.info('DEV: welcome email suppressed', { to });
         return;
     }
     await emailer.sendTemplated({ to, template: 'welcome', data: {} });

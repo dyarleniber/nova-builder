@@ -15,7 +15,10 @@
         "affected": "nx affected",
         "graph": "nx graph",
         "format": "prettier --write .",
-        "prepare": "husky"
+        "prepare": "husky",
+        "services:up": "podman compose up --detach",
+        "services:down": "podman compose down",
+        "services:reset": "podman compose down -v"
     },
     "devDependencies": {
         "@nova-builder/eslint-config": "workspace:*",

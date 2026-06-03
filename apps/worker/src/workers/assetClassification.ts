@@ -3,7 +3,7 @@ import { Redis } from 'ioredis';
 import { MongoClient } from 'mongodb';
 import { config } from '../config.js';
 import { logger } from '../logger.js';
-import { createVertexTextGenerator } from '../infrastructure/textGenerator.js';
+import { createGeminiTextGenerator } from '../infrastructure/textGenerator.js';
 
 export const QUEUE_NAME = 'asset-classification';
 
@@ -17,9 +17,8 @@ interface JobData {
 const VALID_CATEGORIES = ['logo', 'product', 'team', 'lifestyle', 'background', 'other'] as const;
 
 export const createAssetClassificationWorker = (mongoClient: MongoClient, redis: Redis) => {
-    const textGenerator = createVertexTextGenerator({
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+    const textGenerator = createGeminiTextGenerator({
+        apiKey: config.ai.geminiApiKey
     });
 
     return new Worker<JobData>(

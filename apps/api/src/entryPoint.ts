@@ -30,11 +30,6 @@ import { createClassificationQueue, type ClassificationQueue } from './infrastru
 import { createGenerationQueue, type GenerationQueue } from './infrastructure/queues/generationQueue.js';
 import { createTextGenerator } from './infrastructure/ai/text/createTextGenerator.js';
 import { createImageGenerator } from './infrastructure/ai/image/createImageGenerator.js';
-import { createInMemoryQueue } from './infrastructure/mocks/inMemoryQueue.js';
-import { createMockR2Storage } from './infrastructure/mocks/mockR2Storage.js';
-import { createMockImageGenerator } from './infrastructure/mocks/mockImageGenerator.js';
-import { createDevUploadsRouter } from './infrastructure/mocks/devUploadsRouter.js';
-import { registerInlineWorkers } from './infrastructure/mocks/inlineWorkers.js';
 import { getHealthFactory } from './routes/getHealth.js';
 import { getMeFactory } from './routes/getMe.js';
 import { patchMeFactory } from './routes/patchMe.js';
@@ -90,7 +85,6 @@ import { postFeedbackFactory } from './routes/postFeedback.js';
 import { getWorkersHealthFactory } from './routes/getWorkersHealth.js';
 import { getAuth } from './auth.js';
 import { seedTemplates } from './lib/seedTemplates.js';
-import type { GenerationJobData } from './infrastructure/queues/generationQueue.js';
 
 const start = async () => {
     await connectDatabase();
@@ -98,56 +92,18 @@ const start = async () => {
 
     const getCurrentDate = () => new Date();
 
-    let r2Storage: ReturnType<typeof createR2Storage>;
-    let ingestionQueue: IngestionQueue;
-    let classificationQueue: ClassificationQueue;
-    let generationQueue: GenerationQueue;
-    let devUploadsRouter: ReturnType<typeof createDevUploadsRouter> | undefined;
-
+    const redis = getRedisConnection();
+    const r2Storage = createR2Storage(config.storage);
     const textGenerator = createTextGenerator({
         tier: 'quality',
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+        apiKey: config.ai.geminiApiKey
     });
-    let imageGenerator: ReturnType<typeof createImageGenerator>;
-
-    if (config.devMocks) {
-        logger.info('Running in dev mock mode — no Redis, R2, or external AI');
-        r2Storage = createMockR2Storage() as ReturnType<typeof createR2Storage>;
-        imageGenerator = createMockImageGenerator() as ReturnType<typeof createImageGenerator>;
-        const inMemIngestionQueue = createInMemoryQueue<{ workspaceId: string; url: string }>('website-ingestion');
-        const inMemClassificationQueue = createInMemoryQueue<{
-            workspaceId: string;
-            assetId: string;
-            filename: string;
-            mimeType: string;
-        }>('asset-classification');
-        const inMemGenerationQueue = createInMemoryQueue<GenerationJobData>('post-generation');
-        registerInlineWorkers(
-            mongoClient,
-            inMemIngestionQueue,
-            inMemClassificationQueue,
-            inMemGenerationQueue,
-            imageGenerator
-        );
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ingestionQueue = inMemIngestionQueue as any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        classificationQueue = inMemClassificationQueue as any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        generationQueue = inMemGenerationQueue as any;
-        devUploadsRouter = createDevUploadsRouter();
-    } else {
-        const redis = getRedisConnection();
-        r2Storage = createR2Storage(config.storage);
-        imageGenerator = createImageGenerator({
-            projectId: config.ai.vertexProjectId,
-            location: config.ai.vertexLocation
-        });
-        ingestionQueue = createIngestionQueue(redis);
-        classificationQueue = createClassificationQueue(redis);
-        generationQueue = createGenerationQueue(redis);
-    }
+    const imageGenerator = createImageGenerator({
+        apiKey: config.ai.geminiApiKey
+    });
+    const ingestionQueue: IngestionQueue = createIngestionQueue(redis);
+    const classificationQueue: ClassificationQueue = createClassificationQueue(redis);
+    const generationQueue: GenerationQueue = createGenerationQueue(redis);
 
     const findWorkspaceByOwnerId = findWorkspaceByOwnerIdFactory({ mongoClient, config });
     const findOnboardingState = findOnboardingStateFactory({ mongoClient, config });
@@ -340,8 +296,7 @@ const start = async () => {
         getNotificationPreferences,
         patchNotificationPreferences,
         postFeedback,
-        getWorkersHealth,
-        devUploadsRouter
+        getWorkersHealth
     });
 
     app.listen(config.server.port, () => {

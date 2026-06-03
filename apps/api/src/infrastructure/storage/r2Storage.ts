@@ -14,6 +14,7 @@ export const createR2Storage = (config: Config['storage']): R2Storage => {
     const client = new S3Client({
         region: 'auto',
         endpoint: config.r2Endpoint,
+        forcePathStyle: true,
         credentials: {
             accessKeyId: config.r2AccessKeyId,
             secretAccessKey: config.r2SecretAccessKey

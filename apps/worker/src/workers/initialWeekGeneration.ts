@@ -4,8 +4,8 @@ import { Redis } from 'ioredis';
 import { MongoClient } from 'mongodb';
 import { config } from '../config.js';
 import { logger } from '../logger.js';
-import { createVertexTextGenerator } from '../infrastructure/textGenerator.js';
-import { createVertexImageGenerator } from '../infrastructure/imageGenerator.js';
+import { createGeminiTextGenerator } from '../infrastructure/textGenerator.js';
+import { createGeminiImageGenerator } from '../infrastructure/imageGenerator.js';
 import type { TextGenerator } from '../infrastructure/textGenerator.js';
 import type { ImageGenerator } from '../infrastructure/imageGenerator.js';
 
@@ -143,13 +143,11 @@ const schedulingDates = (cadence: string | null | undefined, startDate: Date): D
 };
 
 export const createInitialWeekGenerationWorker = (mongoClient: MongoClient, redis: Redis) => {
-    const textGenerator = createVertexTextGenerator({
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+    const textGenerator = createGeminiTextGenerator({
+        apiKey: config.ai.geminiApiKey
     });
-    const imageGenerator = createVertexImageGenerator({
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+    const imageGenerator = createGeminiImageGenerator({
+        apiKey: config.ai.geminiApiKey
     });
 
     return new Worker<GenerateWeekJobData>(

@@ -31,7 +31,7 @@ export const config: Config = {
     },
     redis: { url: 'redis://localhost:6379' },
     auth: { secret: 'test-secret-at-least-32-chars-long-!!', cookieDomain: undefined },
-    email: { from: 'test@example.com' },
+    email: { transport: 'console', from: 'test@example.com' },
     web: { trustedOrigins: ['http://localhost:3000'] },
     storage: {
         r2Endpoint: '',
@@ -41,8 +41,7 @@ export const config: Config = {
         r2PublicUrl: 'https://pub.example.com'
     },
     ai: {
-        vertexProjectId: '',
-        vertexLocation: 'us-central1'
+        geminiApiKey: ''
     }
 };
 

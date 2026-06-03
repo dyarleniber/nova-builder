@@ -1,3 +1,5 @@
+import { GoogleGenAI } from '@google/genai';
+
 export interface ImageGeneratorOptions {
     width?: number;
     height?: number;
@@ -7,22 +9,26 @@ export interface ImageGenerator {
     generate(prompt: string, options?: ImageGeneratorOptions): Promise<string>;
 }
 
-export interface VertexImageAdapterDeps {
-    projectId: string;
-    location: string;
+export interface GeminiImageAdapterDeps {
+    apiKey: string;
 }
 
-export const createVertexImageGenerator = (deps: VertexImageAdapterDeps): ImageGenerator => {
+export const createGeminiImageGenerator = (deps: GeminiImageAdapterDeps): ImageGenerator => {
+    const ai = new GoogleGenAI({ apiKey: deps.apiKey });
+
     return {
         async generate(prompt, _options = {}) {
-            const { VertexAI } = await import('@google-cloud/vertexai');
-            const vertex = new VertexAI({ project: deps.projectId, location: deps.location });
-            const model = vertex.getGenerativeModel({ model: 'imagegeneration@006' });
-            const result = await model.generateContent(prompt);
-            const part = result.response.candidates?.[0]?.content?.parts?.[0];
-            if (part && 'inlineData' in part && part.inlineData?.data) {
-                return `data:${part.inlineData.mimeType ?? 'image/png'};base64,${part.inlineData.data}`;
+            const response = await ai.models.generateContent({
+                model: 'gemini-3.1-flash-image',
+                contents: prompt
+            });
+
+            for (const part of response.candidates?.[0]?.content?.parts ?? []) {
+                if (part.inlineData?.data) {
+                    return `data:${part.inlineData.mimeType ?? 'image/png'};base64,${part.inlineData.data}`;
+                }
             }
+
             throw new Error('Image generation returned no data');
         }
     };

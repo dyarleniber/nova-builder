@@ -6,7 +6,7 @@ import { getAssets } from '@/lib/api/assets';
 import { getPosts } from '@/lib/api/posts';
 import { Button } from '@/components/ui/Button';
 
-export default async function RootPage() {
+export default async function DashboardPage() {
     const me = await getMe().catch(() => redirect('/sign-in'));
 
     const [assets, posts] = await Promise.all([

@@ -10,31 +10,20 @@ import {
     createSinglePostGenerationWorker,
     createImageGenerationWorker
 } from './workers/initialWeekGeneration.js';
-import { createVertexTextGenerator } from './infrastructure/textGenerator.js';
-import { createVertexImageGenerator } from './infrastructure/imageGenerator.js';
+import { createGeminiTextGenerator } from './infrastructure/textGenerator.js';
+import { createGeminiImageGenerator } from './infrastructure/imageGenerator.js';
 
 const start = async () => {
-    if (config.devMocks) {
-        logger.info('Worker: mock mode — processors run inside API process. Idling.');
-        const shutdown = () => process.exit(0);
-        process.on('SIGTERM', shutdown);
-        process.on('SIGINT', shutdown);
-        setInterval(() => {}, 1 << 30);
-        return;
-    }
-
     const redis = new Redis(config.redis.url, { maxRetriesPerRequest: null });
     const mongoClient = new MongoClient(config.db.uri);
     await mongoClient.connect();
     logger.info('Worker connected to Redis and MongoDB');
 
-    const textGenerator = createVertexTextGenerator({
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+    const textGenerator = createGeminiTextGenerator({
+        apiKey: config.ai.geminiApiKey
     });
-    const imageGenerator = createVertexImageGenerator({
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+    const imageGenerator = createGeminiImageGenerator({
+        apiKey: config.ai.geminiApiKey
     });
 
     const websiteIngestionWorker = createWebsiteIngestionWorker(mongoClient, redis);

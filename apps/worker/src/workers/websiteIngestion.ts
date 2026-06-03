@@ -3,7 +3,7 @@ import { Redis } from 'ioredis';
 import { MongoClient } from 'mongodb';
 import { config } from '../config.js';
 import { logger } from '../logger.js';
-import { createVertexTextGenerator } from '../infrastructure/textGenerator.js';
+import { createGeminiTextGenerator } from '../infrastructure/textGenerator.js';
 
 export const QUEUE_NAME = 'website-ingestion';
 
@@ -28,9 +28,8 @@ const extractColors = (html: string): string[] => {
 };
 
 export const createWebsiteIngestionWorker = (mongoClient: MongoClient, redis: Redis) => {
-    const textGenerator = createVertexTextGenerator({
-        projectId: config.ai.vertexProjectId,
-        location: config.ai.vertexLocation
+    const textGenerator = createGeminiTextGenerator({
+        apiKey: config.ai.geminiApiKey
     });
 
     return new Worker<JobData>(

@@ -10,7 +10,6 @@ export interface Database {
 export type { User, Workspace, OnboardingState, MeResponse, PostStatus } from '@nova-builder/types';
 
 export interface Config {
-    devMocks: boolean;
     server: {
         port: number;
         nodeEnv: string;
@@ -45,6 +44,7 @@ export interface Config {
         cookieDomain: string | undefined;
     };
     email: {
+        transport: 'console' | 'resend';
         from: string;
     };
     web: {
@@ -58,8 +58,7 @@ export interface Config {
         r2PublicUrl: string;
     };
     ai: {
-        vertexProjectId: string;
-        vertexLocation: string;
+        geminiApiKey: string;
     };
 }
 

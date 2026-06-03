@@ -2,7 +2,6 @@ import express, {
     type Express,
     type RequestHandler,
     type ErrorRequestHandler,
-    type Router,
     type Request,
     type Response,
     type NextFunction
@@ -84,21 +83,14 @@ export interface ServerDeps {
     patchNotificationPreferences: RequestHandler;
     postFeedback: RequestHandler;
     getWorkersHealth: RequestHandler;
-    devUploadsRouter?: Router;
 }
 
 export const createServer = (deps: ServerDeps): Express => {
     const app = express();
 
-    if (deps.devUploadsRouter) {
-        app.use(devLocalhostCors);
-    }
+    app.use(devLocalhostCors);
 
     app.all('/api/auth/*splat', toNodeHandler(getAuth()));
-
-    if (deps.devUploadsRouter) {
-        app.use('/dev/uploads', deps.devUploadsRouter);
-    }
 
     app.use(express.json({ limit: '10mb' }));
     app.use(express.urlencoded({ extended: true }));

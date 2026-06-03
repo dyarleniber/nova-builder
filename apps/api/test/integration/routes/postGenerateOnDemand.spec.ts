@@ -5,10 +5,29 @@ import { createInMemoryDatabase, config, dropCollections } from '../db.js';
 import type { Database, PostDocument, BrandKitDocument, StrategyDocument } from '../../../src/types.js';
 import { postGenerateOnDemandFactory } from '../../../src/routes/postGenerateOnDemand.js';
 import { postGenerateOnDemandVariantsFactory } from '../../../src/routes/postGenerateOnDemandVariants.js';
-import { createMockTextGenerator } from '../../../src/infrastructure/mocks/mockTextGenerator.js';
-import { createMockImageGenerator } from '../../../src/infrastructure/mocks/mockImageGenerator.js';
 import type { TextGenerator } from '../../../src/infrastructure/ai/text/TextGenerator.js';
 import type { ImageGenerator } from '../../../src/infrastructure/ai/image/ImageGenerator.js';
+
+const createMockTextGenerator = (): TextGenerator => ({
+    async generate(prompt) {
+        const lower = prompt.toLowerCase();
+        if (lower.includes('classify') || lower.includes('category')) return 'product';
+        if (lower.includes('brand') || lower.includes('website') || lower.includes('analyze')) {
+            return JSON.stringify({ businessName: 'Test Bakery', industry: 'Food' });
+        }
+        return JSON.stringify({
+            caption: 'Check out our latest offering!',
+            hashtags: ['smallbusiness', 'bakery'],
+            imagePrompt: 'A delicious pastry on a wooden table'
+        });
+    }
+});
+
+const createMockImageGenerator = (): ImageGenerator => ({
+    async generate(_prompt, _options) {
+        return 'https://placehold.co/1080x1080';
+    }
+});
 
 let db: Database;
 
