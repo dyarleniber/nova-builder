@@ -144,7 +144,7 @@ Provision:
 3. **Resend** — API key + verified sending domain.
 4. **Gemini** — API key from AI Studio.
 
-**Domain / auth:** Full magic-link login needs web and API on the same root domain, e.g. `https://app.yourdomain.com` and `https://api.yourdomain.com`, with `AUTH_COOKIE_DOMAIN=.yourdomain.com`. Default `*.vercel.app` + `*.up.railway.app` hostnames are fine for API/worker/Redis smoke tests, but session cookies will not work across those two platforms.
+**Domain / auth:** Full magic-link login needs web and API on the same root domain, e.g. `https://app.yourdomain.com` and `https://api.yourdomain.com`, with `AUTH_COOKIE_DOMAIN=.yourdomain.com`. Default `*.vercel.app` + `*.up.railway.app` hostnames are fine for API/worker/Redis smoke tests, but session cookies will not work across those two platforms. If the domain was bought at GoDaddy and Cloudflare now manages DNS, follow [Domain setup (GoDaddy + Cloudflare)](#5-domain-setup-godaddy--cloudflare).
 
 **Code gaps to address before full browser E2E:**
 
@@ -240,13 +240,114 @@ Import the GitHub repo.
 
 Attach custom domain when ready (e.g. `app.yourdomain.com`).
 
-### 5. DNS (when using a custom domain)
+### 5. Domain setup (GoDaddy + Cloudflare)
 
-| Host              | Points to        |
-| ----------------- | ---------------- |
-| `app`             | Vercel           |
-| `api`             | Railway API      |
-| Assets (optional) | R2 custom domain |
+Use this when the domain was registered at GoDaddy and Cloudflare is now the DNS host. Leave the domain registered at GoDaddy. Do **not** change nameservers back to GoDaddy, and do **not** add these records in GoDaddy DNS.
+
+Replace `yourdomain.com` with the real domain.
+
+Target hostnames:
+
+| Hostname                | Used for                      |
+| ----------------------- | ----------------------------- |
+| `app.yourdomain.com`    | Web app (Vercel)              |
+| `api.yourdomain.com`    | API (Railway)                 |
+| `assets.yourdomain.com` | Public images (Cloudflare R2) |
+
+#### 5.1 Confirm Cloudflare owns DNS
+
+1. In Cloudflare, open the domain → **Overview**. Status should be **Active**.
+2. Copy the two Cloudflare nameservers (for example `ada.ns.cloudflare.com`).
+3. In GoDaddy → domain → **Nameservers**, confirm those same Cloudflare nameservers are set.
+
+If GoDaddy still shows GoDaddy nameservers, switch them to the Cloudflare pair and wait until Cloudflare shows **Active**. After that, create every record below in Cloudflare.
+
+#### 5.2 Add the custom domains in Vercel and Railway first
+
+Do this before creating DNS records, so you can copy the exact targets those dashboards show.
+
+1. **Vercel** → project → **Settings → Domains** → add `app.yourdomain.com`. Copy the CNAME target from **View DNS configuration**.
+2. **Railway** → API service → **Settings → Public Networking → Custom Domain** → add `api.yourdomain.com`. Copy both the **CNAME** target (like `xxxxx.up.railway.app`) and the **TXT** verification record. Railway will not route traffic until the TXT record is present.
+
+The worker does not need a public domain.
+
+#### 5.3 Create the Cloudflare DNS records
+
+In Cloudflare → domain → **DNS → Records**, add:
+
+| Type  | Name               | Target / value           | Proxy status    |
+| ----- | ------------------ | ------------------------ | --------------- |
+| CNAME | `app`              | The Vercel CNAME target  | DNS only (grey) |
+| CNAME | `api`              | The Railway CNAME target | DNS only (grey) |
+| TXT   | Railway’s TXT name | Railway’s TXT value      | DNS only        |
+
+Keep `app` and `api` on **DNS only** (grey cloud) until Vercel and Railway show the domains as valid and HTTPS works. Cloudflare’s orange-cloud proxy can block certificate checks.
+
+If a leftover `A`, `AAAA`, or `CNAME` already exists for `app` or `api`, delete it first.
+
+Wait until:
+
+- Vercel shows `app.yourdomain.com` as valid
+- Railway shows `api.yourdomain.com` as verified
+- `https://api.yourdomain.com/health` returns OK
+- `https://app.yourdomain.com` loads the web app
+
+#### 5.4 Attach the R2 assets hostname
+
+The R2 bucket must be in the **same Cloudflare account** as the domain.
+
+1. Cloudflare → **R2** → your bucket → **Settings → Custom Domains → Add**.
+2. Enter `assets.yourdomain.com` and connect it. Cloudflare creates the DNS record.
+3. Set `R2_PUBLIC_URL=https://assets.yourdomain.com` on the API and worker.
+4. Allow the web origin in the bucket CORS config so the browser can `PUT` via presigned URLs:
+
+```json
+[
+    {
+        "AllowedOrigins": ["https://app.yourdomain.com"],
+        "AllowedMethods": ["GET", "PUT", "HEAD"],
+        "AllowedHeaders": ["*"],
+        "MaxAgeSeconds": 3600
+    }
+]
+```
+
+5. Add `assets.yourdomain.com` to `images.remotePatterns` in `apps/web/next.config.ts` if it is not already listed, then redeploy the web app.
+
+#### 5.5 Verify the sending domain in Resend
+
+Magic-link mail in production uses Resend, which must send from your domain.
+
+1. Resend → **Domains** → add `yourdomain.com` (or a subdomain such as `auth.yourdomain.com`).
+2. Copy the DNS records Resend shows (usually DKIM, SPF, and optionally DMARC).
+3. Add those records in Cloudflare DNS, not GoDaddy.
+4. Wait until Resend marks the domain **Verified**.
+5. Set `EMAIL_FROM` to an address on that verified domain, e.g. `Nova Builder <noreply@yourdomain.com>`.
+
+#### 5.6 Point the apps at the custom domain
+
+Update production env vars, then redeploy. `NEXT_PUBLIC_API_BASE_URL` is baked in at **build** time, so the Vercel project must be rebuilt after changing it.
+
+| Where                | Variable                   | Value                           |
+| -------------------- | -------------------------- | ------------------------------- |
+| Vercel               | `NEXT_PUBLIC_API_BASE_URL` | `https://api.yourdomain.com`    |
+| Railway API          | `API_BASE_URL`             | `https://api.yourdomain.com`    |
+| Railway API          | `TRUSTED_ORIGINS`          | `https://app.yourdomain.com`    |
+| Railway API          | `AUTH_COOKIE_DOMAIN`       | `.yourdomain.com`               |
+| Railway API + worker | `R2_PUBLIC_URL`            | `https://assets.yourdomain.com` |
+
+Also set the API CORS allowlist to `https://app.yourdomain.com`. The current CORS helper only allows localhost, so browser calls from the deployed web app will fail until that is updated.
+
+#### 5.7 Check DNS from your machine
+
+```bash
+dig CNAME app.yourdomain.com +short
+dig CNAME api.yourdomain.com +short
+dig TXT api.yourdomain.com +short
+curl -I https://api.yourdomain.com/health
+```
+
+The CNAME answers should match the Vercel and Railway targets. If `dig` returns Cloudflare IPs instead, the record is still proxied; switch it back to DNS only and retry.
 
 ### Env matrix
 
